@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -6,34 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Check, Home, Building, Thermometer, Droplets } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { getMaterials, type Material } from "@/lib/supabase";
-import { useToast } from "@/hooks/use-toast";
+import { useMaterials } from "@/hooks/queries/useMaterials";
 
 const Materijali = () => {
   const navigate = useNavigate();
-  const [materials, setMaterials] = useState<Material[]>([]);
-  const [loading, setLoading] = useState(true);
-  const { toast } = useToast();
+  const { data: materials, isLoading, isError } = useMaterials();
 
-  useEffect(() => {
-    const loadMaterials = async () => {
-      try {
-        const data = await getMaterials();
-        setMaterials(data);
-      } catch {
-        toast({
-          title: "Greška",
-          description: "Nije moguće učitati materijale.",
-          variant: "destructive",
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
-    void loadMaterials();
-  }, [toast]);
-
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <p>Učitavanje materijala...</p>
@@ -50,16 +28,23 @@ const Materijali = () => {
             Materijali za vaše table
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Birajte između različitih materijala prema vašim potrebama i estetskim preferencijama
+            Birajte između različitih materijala prema vašim potrebama i estetskim
+            preferencijama
           </p>
         </div>
 
+        {isError && (
+          <p className="text-center text-destructive">
+            Nije moguće učitati materijale.
+          </p>
+        )}
+
         <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
-          {materials.map((material) => (
-            <Card 
-              key={material.id} 
+          {(materials ?? []).map((material) => (
+            <Card
+              key={material.id}
               className={`relative overflow-hidden hover:shadow-elegant transition-all duration-300 ${
-                material.popular ? 'ring-2 ring-accent/50' : ''
+                material.popular ? "ring-2 ring-accent/50" : ""
               }`}
             >
               {material.popular && (
@@ -71,20 +56,17 @@ const Materijali = () => {
               )}
 
               <CardHeader className="pb-4">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <CardTitle className="text-xl text-foreground mb-2">
-                      {material.name}
-                    </CardTitle>
-                    <p className="text-muted-foreground text-sm leading-relaxed">
-                      {material.description}
-                    </p>
-                  </div>
+                <div>
+                  <CardTitle className="text-xl text-foreground mb-2">
+                    {material.name}
+                  </CardTitle>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    {material.description}
+                  </p>
                 </div>
               </CardHeader>
 
               <CardContent className="space-y-6">
-                {/* Material preview */}
                 <div className="relative h-32 bg-gradient-wood rounded-lg overflow-hidden">
                   {material.image_url ? (
                     <img
@@ -92,23 +74,23 @@ const Materijali = () => {
                       alt={material.name}
                       className="w-full h-full object-cover rounded-lg"
                       onError={(e) => {
-                        (e.target as HTMLImageElement).src = "/api/placeholder/400/300";
+                        (e.currentTarget as HTMLImageElement).src =
+                          "/api/placeholder/400/300";
                       }}
                     />
                   ) : (
-                <div className="w-full h-full flex items-center justify-center bg-muted text-muted-foreground text-sm">
-                  Nema slike
-              </div>
-            )}
-            {/* Debljina */}
-            {material.thickness_options && material.thickness_options.length > 0 && (
-              <div className="absolute bottom-2 right-2 bg-background/80 text-xs font-bold px-2 py-1 rounded text-foreground">
-                {material.thickness_options[0]}mm
-              </div>
-            )}
-          </div>
+                    <div className="w-full h-full flex items-center justify-center bg-muted text-muted-foreground text-sm">
+                      Nema slike
+                    </div>
+                  )}
+                  {material.thickness_options &&
+                    material.thickness_options.length > 0 && (
+                      <div className="absolute bottom-2 right-2 bg-background/80 text-xs font-bold px-2 py-1 rounded text-foreground">
+                        {material.thickness_options[0]}mm
+                      </div>
+                    )}
+                </div>
 
-                {/* Specifications */}
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
                     <span className="text-muted-foreground">Debljina:</span>
@@ -124,7 +106,6 @@ const Materijali = () => {
                   </div>
                 </div>
 
-                {/* Usage indicators */}
                 <div className="flex items-center space-x-4 text-sm">
                   <div
                     className={`flex items-center space-x-1 ${
@@ -133,7 +114,7 @@ const Materijali = () => {
                         : "text-muted-foreground"
                     }`}
                   >
-                    <Home className="w-4 h-4" />
+                    <Home className="w-4 h-4" aria-hidden="true" />
                     <span>Unutrašnja</span>
                   </div>
                   <div
@@ -143,36 +124,35 @@ const Materijali = () => {
                         : "text-muted-foreground"
                     }`}
                   >
-                    <Building className="w-4 h-4" />
+                    <Building className="w-4 h-4" aria-hidden="true" />
                     <span>Spoljašnja</span>
                   </div>
                 </div>
 
-                {/* Features */}
                 <div className="space-y-2">
-                  <span className="text-sm font-medium text-muted-foreground">Karakteristike:</span>
+                  <span className="text-sm font-medium text-muted-foreground">
+                    Karakteristike:
+                  </span>
                   <div className="grid grid-cols-2 gap-1">
-                    <div className="flex items-center space-x-2 text-sm">
-                      <Check className="w-3 h-3 text-accent flex-shrink-0" />
-                      <span className="text-foreground">Glatka površina</span>
-                    </div>
-                    <div className="flex items-center space-x-2 text-sm">
-                      <Check className="w-3 h-3 text-accent flex-shrink-0" />
-                      <span className="text-foreground">Lako čišćenje</span>
-                    </div>
-                    <div className="flex items-center space-x-2 text-sm">
-                      <Check className="w-3 h-3 text-accent flex-shrink-0" />
-                      <span className="text-foreground">Klasičan dizajn</span>
-                    </div>
-                    <div className="flex items-center space-x-2 text-sm">
-                      <Check className="w-3 h-3 text-accent flex-shrink-0" />
-                      <span className="text-foreground">Ekonomičan</span>
-                    </div>
+                    {[
+                      "Glatka površina",
+                      "Lako čišćenje",
+                      "Klasičan dizajn",
+                      "Ekonomičan",
+                    ].map((item) => (
+                      <div key={item} className="flex items-center space-x-2 text-sm">
+                        <Check
+                          className="w-3 h-3 text-accent flex-shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span className="text-foreground">{item}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
-                <Button 
-                  variant={material.popular ? "hero" : "premium"} 
+                <Button
+                  variant={material.popular ? "hero" : "premium"}
                   className="w-full"
                   onClick={() => navigate(`/konfigurator?materialId=${material.id}`)}
                 >
@@ -183,7 +163,6 @@ const Materijali = () => {
           ))}
         </div>
 
-        {/* Material comparison note */}
         <div className="mt-12 max-w-4xl mx-auto">
           <Card className="bg-gradient-wood/20 border-gold/30">
             <CardContent className="p-6">
@@ -192,22 +171,38 @@ const Materijali = () => {
               </h3>
               <div className="grid md:grid-cols-3 gap-6 text-sm">
                 <div className="text-center">
-                  <Thermometer className="w-8 h-8 text-primary mx-auto mb-2" />
-                  <h4 className="font-medium text-foreground mb-1">Spoljašnja upotreba</h4>
-                  <p className="text-muted-foreground">Preporučujemo akril ili metal za dugotrajnost</p>
+                  <Thermometer
+                    className="w-8 h-8 text-primary mx-auto mb-2"
+                    aria-hidden="true"
+                  />
+                  <h4 className="font-medium text-foreground mb-1">
+                    Spoljašnja upotreba
+                  </h4>
+                  <p className="text-muted-foreground">
+                    Preporučujemo akril ili metal za dugotrajnost
+                  </p>
                 </div>
                 <div className="text-center">
-                  <Droplets className="w-8 h-8 text-accent mx-auto mb-2" />
+                  <Droplets
+                    className="w-8 h-8 text-accent mx-auto mb-2"
+                    aria-hidden="true"
+                  />
                   <h4 className="font-medium text-foreground mb-1">LED osvetljenje</h4>
-                  <p className="text-muted-foreground">Akril je najbolji izbor za svetleće table</p>
+                  <p className="text-muted-foreground">
+                    Akril je najbolji izbor za svetleće table
+                  </p>
                 </div>
                 <div className="text-center">
-                  <Home className="w-8 h-8 text-gold mx-auto mb-2" />
-                  <h4 className="font-medium text-foreground mb-1">Unutrašnja upotreba</h4>
-                  <p className="text-muted-foreground">Svi materijali su pogodni, lesonit je ekonomičan</p>
+                  <Home className="w-8 h-8 text-gold mx-auto mb-2" aria-hidden="true" />
+                  <h4 className="font-medium text-foreground mb-1">
+                    Unutrašnja upotreba
+                  </h4>
+                  <p className="text-muted-foreground">
+                    Svi materijali su pogodni, lesonit je ekonomičan
+                  </p>
                 </div>
               </div>
-              
+
               <div className="text-center mt-6">
                 <Button variant="accent" onClick={() => navigate("/konfigurator")}>
                   Kontaktiraj nas za savet

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,14 +13,13 @@ import {
 } from "@/components/ui/table";
 import { X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useMaterials } from "@/hooks/queries/useMaterials";
 import {
-  createMaterial,
-  deleteMaterial,
-  getMaterials,
-  updateMaterial,
-  type Material,
-  type MaterialInput,
-} from "@/lib/supabase";
+  useCreateMaterial,
+  useDeleteMaterial,
+  useUpdateMaterial,
+} from "@/hooks/mutations/useMaterialMutations";
+import type { Material, MaterialInput } from "@/lib/supabase";
 import { UploadError, uploadPublicImage } from "@/lib/storage";
 
 interface FormState {
@@ -41,31 +40,18 @@ const emptyForm: FormState = {
 
 export default function AdminMaterials() {
   const { toast } = useToast();
-  const [materials, setMaterials] = useState<Material[]>([]);
+  const { data: materials, isLoading, isError } = useMaterials();
+  const createMaterial = useCreateMaterial();
+  const updateMaterial = useUpdateMaterial();
+  const deleteMaterial = useDeleteMaterial();
+
   const [editId, setEditId] = useState<number | null>(null);
   const [formData, setFormData] = useState<FormState>(emptyForm);
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    void load();
-  }, []);
-
-  const load = async () => {
-    try {
-      setMaterials(await getMaterials());
-    } catch {
-      toast({
-        title: "Greška",
-        description: "Nije moguće učitati materijale.",
-        variant: "destructive",
-      });
-    }
-  };
+  const [uploading, setUploading] = useState(false);
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    setFormData((prev) => ({ ...prev, image: file }));
+    if (file) setFormData((prev) => ({ ...prev, image: file }));
   };
 
   const handleSave = async () => {
@@ -79,11 +65,12 @@ export default function AdminMaterials() {
       return;
     }
 
-    setSaving(true);
     try {
       let imageUrl = formData.image_url;
       if (formData.image) {
+        setUploading(true);
         imageUrl = await uploadPublicImage("materials", formData.image, "material");
+        setUploading(false);
       }
 
       const payload: MaterialInput = {
@@ -94,22 +81,21 @@ export default function AdminMaterials() {
       };
 
       if (editId) {
-        await updateMaterial(editId, payload);
+        await updateMaterial.mutateAsync({ id: editId, input: payload });
         toast({ title: "Ažurirano" });
       } else {
-        await createMaterial(payload);
+        await createMaterial.mutateAsync(payload);
         toast({ title: "Dodato" });
       }
 
       setEditId(null);
       setFormData(emptyForm);
-      await load();
     } catch (err) {
       const message =
         err instanceof UploadError ? err.message : "Nije moguće sačuvati materijal.";
       toast({ title: "Greška", description: message, variant: "destructive" });
     } finally {
-      setSaving(false);
+      setUploading(false);
     }
   };
 
@@ -124,21 +110,21 @@ export default function AdminMaterials() {
     });
   };
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = (id: number) => {
     if (!window.confirm("Obrisati materijal?")) return;
-    try {
-      await deleteMaterial(id);
-      toast({ title: "Obrisano" });
-      await load();
-    } catch {
-      toast({ title: "Greška pri brisanju", variant: "destructive" });
-    }
+    deleteMaterial.mutate(id, {
+      onSuccess: () => toast({ title: "Obrisano" }),
+      onError: () => toast({ title: "Greška pri brisanju", variant: "destructive" }),
+    });
   };
 
   const handleAdd = () => {
     setEditId(null);
     setFormData(emptyForm);
   };
+
+  const saving =
+    uploading || createMaterial.isPending || updateMaterial.isPending;
 
   return (
     <div className="p-6">
@@ -179,7 +165,6 @@ export default function AdminMaterials() {
               onChange={(e) => setFormData({ ...formData, price_per_m2: e.target.value })}
             />
           </div>
-
           <div className="space-y-2">
             <Label htmlFor="material-image">Slika</Label>
             <div className="flex items-center gap-4">
@@ -221,6 +206,9 @@ export default function AdminMaterials() {
         </div>
       </div>
 
+      {isLoading && <p className="text-muted-foreground">Učitavanje...</p>}
+      {isError && <p className="text-destructive">Greška pri učitavanju.</p>}
+
       <Table>
         <TableHeader>
           <TableRow>
@@ -231,7 +219,7 @@ export default function AdminMaterials() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {materials.map((m) => (
+          {materials?.map((m) => (
             <TableRow key={m.id}>
               <TableCell>
                 {m.image_url && (

@@ -3,33 +3,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import {
-  getPricingConfig,
-  updatePricingConfig,
-  type PricingConfig,
-} from "@/lib/supabase";
+import { usePricingConfig } from "@/hooks/queries/usePricingConfig";
+import { useUpdatePricing } from "@/hooks/mutations/usePricingMutations";
+import type { PricingConfig } from "@/lib/supabase";
 
 type NumericField = keyof Omit<PricingConfig, "id" | "material_id" | "updated_at">;
 
 export default function AdminPricing() {
   const { toast } = useToast();
+  const { data, isLoading, isError } = usePricingConfig();
+  const updatePricing = useUpdatePricing();
+
   const [configs, setConfigs] = useState<PricingConfig[]>([]);
 
   useEffect(() => {
-    void load();
-  }, []);
-
-  const load = async () => {
-    try {
-      setConfigs(await getPricingConfig());
-    } catch {
-      toast({
-        title: "Greška",
-        description: "Nije moguće učitati konfiguraciju.",
-        variant: "destructive",
-      });
-    }
-  };
+    if (data) setConfigs(data);
+  }, [data]);
 
   const handleChange = (id: number, field: NumericField, value: string) => {
     const parsed = Number.parseFloat(value);
@@ -40,20 +29,23 @@ export default function AdminPricing() {
     );
   };
 
-  const handleSave = async (id: number) => {
+  const handleSave = (id: number) => {
     const config = configs.find((c) => c.id === id);
     if (!config) return;
-    try {
-      await updatePricingConfig(id, config);
-      toast({ title: "Cena ažurirana" });
-    } catch {
-      toast({ title: "Greška pri čuvanju", variant: "destructive" });
-    }
+    updatePricing.mutate(
+      { id, patch: config },
+      {
+        onSuccess: () => toast({ title: "Cena ažurirana" }),
+        onError: () => toast({ title: "Greška pri čuvanju", variant: "destructive" }),
+      },
+    );
   };
 
   return (
     <div className="p-6">
       <h2 className="text-2xl font-bold mb-6">Cenovna konfiguracija</h2>
+      {isLoading && <p className="text-muted-foreground">Učitavanje...</p>}
+      {isError && <p className="text-destructive">Greška pri učitavanju.</p>}
       <div className="space-y-4">
         {configs.map((c) => (
           <div key={c.id} className="border p-4 rounded-lg">
@@ -85,7 +77,11 @@ export default function AdminPricing() {
                 onChange={(v) => handleChange(c.id, "model_double_multiplier", v)}
               />
             </div>
-            <Button size="sm" onClick={() => handleSave(c.id)}>
+            <Button
+              size="sm"
+              onClick={() => handleSave(c.id)}
+              disabled={updatePricing.isPending}
+            >
               Sačuvaj
             </Button>
           </div>

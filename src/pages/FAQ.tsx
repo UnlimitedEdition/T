@@ -1,54 +1,43 @@
-// src/pages/FAQ.tsx
-import { useState, useEffect } from "react";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { useMemo, useState } from "react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { getFAQs, type FAQ } from "@/lib/supabase";
-import { useToast } from "@/hooks/use-toast";
 import { HelpCircle, MessageCircle } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { useFAQs } from "@/hooks/queries/useFAQs";
+
+const CATEGORY_LABELS: Record<string, string> = {
+  all: "Svi",
+  opšte: "Opšte",
+  materijali: "Materijali",
+  tehnički: "Tehnički",
+  personalizacija: "Personalizacija",
+  cene: "Cene",
+};
+
+const getCategoryLabel = (c: string): string => CATEGORY_LABELS[c] ?? c;
 
 const FAQ = () => {
-  const { toast } = useToast();
-  const [faqs, setFaqs] = useState<FAQ[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data: faqs, isLoading, isError } = useFAQs();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
-  useEffect(() => {
-    const loadFAQs = async () => {
-      try {
-        const faqsData = await getFAQs();
-        setFaqs(faqsData);
-      } catch (error) {
-        toast({
-          title: "Greška",
-          description: "Nije moguće učitati FAQ.",
-          variant: "destructive",
-        });
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    loadFAQs();
-  }, [toast]);
+  const categories = useMemo(
+    () => ["all", ...Array.from(new Set((faqs ?? []).map((f) => f.category)))],
+    [faqs],
+  );
 
-  const categories = ["all", ...Array.from(new Set(faqs.map(faq => faq.category)))];
-  const filteredFaqs = selectedCategory === "all" 
-    ? faqs 
-    : faqs.filter(faq => faq.category === selectedCategory);
-
-  const getCategoryLabel = (category: string) => {
-    const labels: Record<string, string> = {
-      all: "Svi",
-      opšte: "Opšte",
-      materijali: "Materijali", 
-      tehnički: "Tehnički",
-      personalizacija: "Personalizacija",
-      cene: "Cene"
-    };
-    return labels[category] || category;
-  };
+  const filteredFaqs = useMemo(() => {
+    if (!faqs) return [];
+    return selectedCategory === "all"
+      ? faqs
+      : faqs.filter((f) => f.category === selectedCategory);
+  }, [faqs, selectedCategory]);
 
   return (
     <>
@@ -58,17 +47,17 @@ const FAQ = () => {
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
               <div className="flex items-center justify-center mb-4">
-                <HelpCircle className="w-8 h-8 text-primary mr-3" />
-                <h2 className="text-3xl lg:text-4xl font-bold text-foreground">
+                <HelpCircle className="w-8 h-8 text-primary mr-3" aria-hidden="true" />
+                <h1 className="text-3xl lg:text-4xl font-bold text-foreground">
                   Često postavljana pitanja
-                </h2>
+                </h1>
               </div>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Pronađite odgovore na najčešće postavljena pitanja o našim proizvodima i uslugama
+                Pronađite odgovore na najčešće postavljena pitanja o našim proizvodima i
+                uslugama
               </p>
             </div>
 
-            {/* Category Filter */}
             <div className="flex justify-center mb-8">
               <div className="flex flex-wrap gap-2">
                 {categories.map((category) => (
@@ -89,36 +78,53 @@ const FAQ = () => {
                 <Card className="shadow-elegant">
                   <CardContent className="p-8">
                     <div className="space-y-4 animate-pulse">
-                      {Array.from({ length: 5 }, (_, i) => (
+                      {Array.from({ length: 5 }).map((_, i) => (
                         <div key={i} className="space-y-2">
-                          <div className="h-6 bg-gradient-wood/20 rounded w-3/4"></div>
-                          <div className="h-4 bg-gradient-wood/10 rounded w-full"></div>
-                          <div className="h-4 bg-gradient-wood/10 rounded w-5/6"></div>
+                          <div className="h-6 bg-gradient-wood/20 rounded w-3/4" />
+                          <div className="h-4 bg-gradient-wood/10 rounded w-full" />
+                          <div className="h-4 bg-gradient-wood/10 rounded w-5/6" />
                         </div>
                       ))}
                     </div>
                   </CardContent>
                 </Card>
-              ) : filteredFaqs.length > 0 ? (
+              ) : isError ? (
+                <Card className="shadow-elegant">
+                  <CardContent className="p-8 text-center text-destructive">
+                    Nije moguće učitati pitanja.
+                  </CardContent>
+                </Card>
+              ) : filteredFaqs.length === 0 ? (
+                <Card className="shadow-elegant">
+                  <CardContent className="p-8 text-center">
+                    <HelpCircle
+                      className="w-16 h-16 text-muted-foreground mx-auto mb-4"
+                      aria-hidden="true"
+                    />
+                    <p className="text-muted-foreground">Nema pitanja u ovoj kategoriji.</p>
+                  </CardContent>
+                </Card>
+              ) : (
                 <Card className="shadow-elegant">
                   <CardContent className="p-8">
                     <Accordion type="single" collapsible className="w-full space-y-4">
                       {filteredFaqs.map((faq) => (
-                        <AccordionItem 
-                          key={faq.id} 
+                        <AccordionItem
+                          key={faq.id}
                           value={faq.id.toString()}
-                          className="border border-border/50 rounded-lg px-6 py-2 transition-all hover:border-primary/30 hover:shadow-elegant/50"
+                          className="border border-border/50 rounded-lg px-6 py-2 transition-all hover:border-primary/30"
                         >
                           <AccordionTrigger className="text-left text-lg font-semibold hover:no-underline hover:text-primary transition-colors">
                             <div className="flex items-center">
-                              <MessageCircle className="w-5 h-5 mr-3 text-accent" />
+                              <MessageCircle
+                                className="w-5 h-5 mr-3 text-accent"
+                                aria-hidden="true"
+                              />
                               {faq.question}
                             </div>
                           </AccordionTrigger>
                           <AccordionContent className="text-muted-foreground pt-4 pb-2 ml-8">
-                            <div className="prose prose-sm max-w-none">
-                              <p>{faq.answer}</p>
-                            </div>
+                            <p>{faq.answer}</p>
                             {faq.category && (
                               <Badge variant="outline" className="mt-3">
                                 {getCategoryLabel(faq.category)}
@@ -128,15 +134,6 @@ const FAQ = () => {
                         </AccordionItem>
                       ))}
                     </Accordion>
-                  </CardContent>
-                </Card>
-              ) : (
-                <Card className="shadow-elegant">
-                  <CardContent className="p-8 text-center">
-                    <HelpCircle className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-                    <p className="text-muted-foreground">
-                      Nema pitanja u ovoj kategoriji.
-                    </p>
                   </CardContent>
                 </Card>
               )}

@@ -1,17 +1,16 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { useFAQs } from "@/hooks/queries/useFAQs";
 import {
-  createFAQ,
-  deleteFAQ,
-  getFAQs,
-  updateFAQ,
-  type FAQ,
-  type FAQInput,
-} from "@/lib/supabase";
+  useCreateFAQ,
+  useDeleteFAQ,
+  useUpdateFAQ,
+} from "@/hooks/mutations/useFAQMutations";
+import type { FAQ, FAQInput } from "@/lib/supabase";
 
 interface FormState {
   question: string;
@@ -29,25 +28,13 @@ const emptyForm: FormState = {
 
 export default function AdminFAQ() {
   const { toast } = useToast();
-  const [faqs, setFaqs] = useState<FAQ[]>([]);
+  const { data: faqs, isLoading, isError } = useFAQs();
+  const createFAQ = useCreateFAQ();
+  const updateFAQ = useUpdateFAQ();
+  const deleteFAQ = useDeleteFAQ();
+
   const [editId, setEditId] = useState<number | null>(null);
   const [formData, setFormData] = useState<FormState>(emptyForm);
-
-  useEffect(() => {
-    void load();
-  }, []);
-
-  const load = async () => {
-    try {
-      setFaqs(await getFAQs());
-    } catch {
-      toast({
-        title: "Greška",
-        description: "Nije moguće učitati FAQ.",
-        variant: "destructive",
-      });
-    }
-  };
 
   const handleEdit = (faq: FAQ) => {
     setEditId(faq.id);
@@ -75,28 +62,28 @@ export default function AdminFAQ() {
       category: formData.category.trim() || "general",
       order_position: formData.order_position,
     };
+    const mutation = editId
+      ? updateFAQ.mutateAsync({ id: editId, input: payload })
+      : createFAQ.mutateAsync(payload);
     try {
-      if (editId) await updateFAQ(editId, payload);
-      else await createFAQ(payload);
+      await mutation;
       toast({ title: "Sačuvano" });
       setEditId(null);
       setFormData(emptyForm);
-      await load();
     } catch {
       toast({ title: "Greška pri čuvanju", variant: "destructive" });
     }
   };
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = (id: number) => {
     if (!window.confirm("Obrisati pitanje?")) return;
-    try {
-      await deleteFAQ(id);
-      setFaqs((prev) => prev.filter((f) => f.id !== id));
-      toast({ title: "Obrisano" });
-    } catch {
-      toast({ title: "Greška pri brisanju", variant: "destructive" });
-    }
+    deleteFAQ.mutate(id, {
+      onSuccess: () => toast({ title: "Obrisano" }),
+      onError: () => toast({ title: "Greška pri brisanju", variant: "destructive" }),
+    });
   };
+
+  const saving = createFAQ.isPending || updateFAQ.isPending;
 
   return (
     <div className="p-6">
@@ -152,14 +139,16 @@ export default function AdminFAQ() {
               />
             </div>
           </div>
-          <Button onClick={handleSave} className="w-full">
-            {editId ? "Sačuvaj izmene" : "Dodaj pitanje"}
+          <Button onClick={handleSave} className="w-full" disabled={saving}>
+            {saving ? "Snimanje..." : editId ? "Sačuvaj izmene" : "Dodaj pitanje"}
           </Button>
         </div>
       </div>
 
+      {isLoading && <p className="text-muted-foreground">Učitavanje...</p>}
+      {isError && <p className="text-destructive">Greška pri učitavanju.</p>}
       <div className="space-y-4">
-        {faqs.map((f) => (
+        {faqs?.map((f) => (
           <div key={f.id} className="border p-4 rounded-lg">
             <div className="flex justify-between items-start gap-4">
               <div className="min-w-0">

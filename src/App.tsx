@@ -1,11 +1,11 @@
-// src/App.tsx
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import ScrollToTop from "@/components/ScrollToTop";
+import AdminLayout from "@/components/AdminLayout";
 
-// Pages
 import Index from "./pages/Index";
 import Kontakt from "./pages/Kontakt";
 import PolitikaPrivatnosti from "./pages/PolitikaPrivatnosti";
@@ -25,12 +25,24 @@ import AdminWorks from "./pages/admin/AdminWorks";
 import AdminReviews from "./pages/admin/AdminReviews";
 import AdminFAQ from "./pages/admin/AdminFAQ";
 import AdminPricing from "./pages/admin/AdminPricing";
-import SkrollToTop from "@/components/ScrollToTop";
 
-// Components
-import AdminLayout from "@/components/AdminLayout";
-
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,
+      gcTime: 5 * 60_000,
+      refetchOnWindowFocus: false,
+      retry: (failureCount, error) => {
+        const status = (error as { status?: number }).status;
+        if (status != null && status >= 400 && status < 500) return false;
+        return failureCount < 2;
+      },
+    },
+    mutations: {
+      retry: 0,
+    },
+  },
+});
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -43,7 +55,7 @@ const App = () => (
           v7_relativeSplatPath: true,
         }}
       >
-        <SkrollToTop />
+        <ScrollToTop />
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<Index />} />
@@ -58,16 +70,64 @@ const App = () => (
           <Route path="/konfigurator" element={<Configurator />} />
           <Route path="/recenzija" element={<Recenzija />} />
 
-          {/* Admin Routes - Protected */}
-          <Route path="/admin" element={<AdminLayout><Admin /></AdminLayout>} />
-          <Route path="/admin/inquiries" element={<AdminLayout><AdminInquiries /></AdminLayout>} />
-          <Route path="/admin/materials" element={<AdminLayout><AdminMaterials /></AdminLayout>} />
-          <Route path="/admin/works" element={<AdminLayout><AdminWorks /></AdminLayout>} />
-          <Route path="/admin/reviews" element={<AdminLayout><AdminReviews /></AdminLayout>} />
-          <Route path="/admin/faq" element={<AdminLayout><AdminFAQ /></AdminLayout>} />
-          <Route path="/admin/pricing" element={<AdminLayout><AdminPricing /></AdminLayout>} />
+          {/* Admin Routes (protected) */}
+          <Route
+            path="/admin"
+            element={
+              <AdminLayout>
+                <Admin />
+              </AdminLayout>
+            }
+          />
+          <Route
+            path="/admin/inquiries"
+            element={
+              <AdminLayout>
+                <AdminInquiries />
+              </AdminLayout>
+            }
+          />
+          <Route
+            path="/admin/materials"
+            element={
+              <AdminLayout>
+                <AdminMaterials />
+              </AdminLayout>
+            }
+          />
+          <Route
+            path="/admin/works"
+            element={
+              <AdminLayout>
+                <AdminWorks />
+              </AdminLayout>
+            }
+          />
+          <Route
+            path="/admin/reviews"
+            element={
+              <AdminLayout>
+                <AdminReviews />
+              </AdminLayout>
+            }
+          />
+          <Route
+            path="/admin/faq"
+            element={
+              <AdminLayout>
+                <AdminFAQ />
+              </AdminLayout>
+            }
+          />
+          <Route
+            path="/admin/pricing"
+            element={
+              <AdminLayout>
+                <AdminPricing />
+              </AdminLayout>
+            }
+          />
 
-          {/* 404 */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

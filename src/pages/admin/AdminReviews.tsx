@@ -1,55 +1,40 @@
-import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { deleteReview, getReviews, updateReview, type Review } from "@/lib/supabase";
+import { useReviews } from "@/hooks/queries/useReviews";
+import { useDeleteReview, useUpdateReview } from "@/hooks/mutations/useReviewMutations";
 
 export default function AdminReviews() {
   const { toast } = useToast();
-  const [reviews, setReviews] = useState<Review[]>([]);
+  const { data: reviews, isLoading, isError } = useReviews({ verifiedOnly: false });
+  const updateReview = useUpdateReview();
+  const deleteReview = useDeleteReview();
 
-  useEffect(() => {
-    void load();
-  }, []);
-
-  const load = async () => {
-    try {
-      setReviews(await getReviews({ verifiedOnly: false }));
-    } catch {
-      toast({
-        title: "Greška",
-        description: "Nije moguće učitati recenzije.",
-        variant: "destructive",
-      });
-    }
+  const handleToggle = (id: number, verified: boolean) => {
+    updateReview.mutate(
+      { id, patch: { verified } },
+      {
+        onSuccess: () => toast({ title: "Recenzija ažurirana" }),
+        onError: () => toast({ title: "Greška", variant: "destructive" }),
+      },
+    );
   };
 
-  const handleToggle = async (id: number, verified: boolean) => {
-    try {
-      await updateReview(id, { verified });
-      setReviews((prev) => prev.map((r) => (r.id === id ? { ...r, verified } : r)));
-      toast({ title: "Recenzija ažurirana" });
-    } catch {
-      toast({ title: "Greška", variant: "destructive" });
-    }
-  };
-
-  const handleDelete = async (id: number) => {
+  const handleDelete = (id: number) => {
     if (!window.confirm("Obrisati recenziju?")) return;
-    try {
-      await deleteReview(id);
-      setReviews((prev) => prev.filter((r) => r.id !== id));
-      toast({ title: "Recenzija obrisana" });
-    } catch {
-      toast({ title: "Greška pri brisanju", variant: "destructive" });
-    }
+    deleteReview.mutate(id, {
+      onSuccess: () => toast({ title: "Recenzija obrisana" }),
+      onError: () => toast({ title: "Greška pri brisanju", variant: "destructive" }),
+    });
   };
 
   return (
     <div className="p-6">
       <h2 className="text-2xl font-bold mb-6">Recenzije</h2>
+      {isLoading && <p className="text-muted-foreground">Učitavanje...</p>}
+      {isError && <p className="text-destructive">Greška pri učitavanju recenzija.</p>}
       <div className="space-y-4">
-        {reviews.map((r) => (
+        {reviews?.map((r) => (
           <div
             key={r.id}
             className="border p-4 rounded-lg flex items-center justify-between gap-4"

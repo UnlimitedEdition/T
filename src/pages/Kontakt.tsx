@@ -1,5 +1,5 @@
-import { useState, type ChangeEvent, type FormEvent } from "react";
-import { submitInquiry } from "@/lib/supabase";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,29 +15,29 @@ import { Phone, Mail, MapPin, Clock, Send, Loader2 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useToast } from "@/hooks/use-toast";
-
-interface FormState {
-  name: string;
-  email: string;
-  phone: string;
-  message: string;
-}
-
-const emptyForm: FormState = { name: "", email: "", phone: "", message: "" };
+import { useSubmitInquiry } from "@/hooks/mutations/useInquiryMutations";
+import { contactSchema, type ContactFormValues } from "@/lib/validation";
 
 const Kontakt = () => {
-  const [formData, setFormData] = useState<FormState>(emptyForm);
-  const [submitting, setSubmitting] = useState(false);
   const { toast } = useToast();
+  const submitInquiry = useSubmitInquiry();
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setSubmitting(true);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<ContactFormValues>({
+    resolver: zodResolver(contactSchema),
+    defaultValues: { name: "", email: "", phone: "", message: "" },
+  });
+
+  const onSubmit = async (values: ContactFormValues) => {
     try {
-      await submitInquiry({
-        customer_name: formData.name.trim(),
-        customer_email: formData.email.trim(),
-        customer_phone: formData.phone.trim() || null,
+      await submitInquiry.mutateAsync({
+        customer_name: values.name,
+        customer_email: values.email,
+        customer_phone: values.phone?.trim() || null,
         material_id: null,
         width_mm: null,
         height_mm: null,
@@ -45,30 +45,21 @@ const Kontakt = () => {
         has_led: false,
         led_type: null,
         calculated_price: null,
-        message: formData.message.trim() || null,
+        message: values.message,
         attachment_url: null,
       });
-
       toast({
         title: "Poruka poslata!",
         description: "Kontaktiraćemo vas u najkraćem mogućem roku.",
       });
-      setFormData(emptyForm);
+      reset();
     } catch {
       toast({
         title: "Greška",
         description: "Nije moguće poslati poruku. Pokušajte kasnije.",
         variant: "destructive",
       });
-    } finally {
-      setSubmitting(false);
     }
-  };
-
-  const handleChange = (
-    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-  ) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   return (
@@ -95,30 +86,35 @@ const Kontakt = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+              <form
+                onSubmit={handleSubmit(onSubmit)}
+                className="space-y-6"
+                noValidate
+              >
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="name">Ime i prezime *</Label>
                     <Input
                       id="name"
-                      name="name"
                       autoComplete="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      required
-                      placeholder="Vaše ime"
+                      aria-invalid={!!errors.name}
+                      {...register("name")}
                     />
+                    {errors.name && (
+                      <p className="text-xs text-destructive">{errors.name.message}</p>
+                    )}
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="phone">Telefon</Label>
                     <Input
                       id="phone"
-                      name="phone"
                       autoComplete="tel"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      placeholder="+381 60 123 4567"
+                      aria-invalid={!!errors.phone}
+                      {...register("phone")}
                     />
+                    {errors.phone && (
+                      <p className="text-xs text-destructive">{errors.phone.message}</p>
+                    )}
                   </div>
                 </div>
 
@@ -126,38 +122,38 @@ const Kontakt = () => {
                   <Label htmlFor="email">Email adresa *</Label>
                   <Input
                     id="email"
-                    name="email"
                     type="email"
                     autoComplete="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                    placeholder="vasa@email.com"
+                    aria-invalid={!!errors.email}
+                    {...register("email")}
                   />
+                  {errors.email && (
+                    <p className="text-xs text-destructive">{errors.email.message}</p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="message">Poruka *</Label>
                   <Textarea
                     id="message"
-                    name="message"
-                    value={formData.message}
-                    onChange={handleChange}
-                    required
                     rows={6}
-                    placeholder="Opišite vašu ideju, dimenzije table, materijal koji preferirate..."
+                    aria-invalid={!!errors.message}
+                    {...register("message")}
                   />
+                  {errors.message && (
+                    <p className="text-xs text-destructive">{errors.message.message}</p>
+                  )}
                 </div>
 
-                <Button type="submit" className="w-full" disabled={submitting}>
-                  {submitting ? (
+                <Button type="submit" className="w-full" disabled={isSubmitting}>
+                  {isSubmitting ? (
                     <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
                       Slanje...
                     </>
                   ) : (
                     <>
-                      <Send className="w-4 h-4 mr-2" />
+                      <Send className="w-4 h-4 mr-2" aria-hidden="true" />
                       Pošalji poruku
                     </>
                   )}
@@ -172,47 +168,28 @@ const Kontakt = () => {
                 <CardTitle>Kontakt informacije</CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                <div className="flex items-start space-x-4">
-                  <Phone className="w-5 h-5 text-primary mt-1" aria-hidden="true" />
-                  <div>
-                    <h4 className="font-semibold mb-1">Telefon</h4>
-                    <p className="text-muted-foreground">+381 69 334 9457</p>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Radnim danima 8:00 - 17:00
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start space-x-4">
-                  <Mail className="w-5 h-5 text-primary mt-1" aria-hidden="true" />
-                  <div>
-                    <h4 className="font-semibold mb-1">Email</h4>
-                    <p className="text-muted-foreground">laserwooooddesign@gmail.com</p>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Odgovaramo u roku od 24h
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start space-x-4">
-                  <MapPin className="w-5 h-5 text-primary mt-1" aria-hidden="true" />
-                  <div>
-                    <h4 className="font-semibold mb-1">Adresa</h4>
-                    <p className="text-muted-foreground">Pančevo, Srbija</p>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Tačna adresa na dogovoru
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start space-x-4">
-                  <Clock className="w-5 h-5 text-primary mt-1" aria-hidden="true" />
-                  <div>
-                    <h4 className="font-semibold mb-1">Radno vreme</h4>
-                    <p className="text-muted-foreground">Ponedeljak - Petak</p>
-                    <p className="text-muted-foreground">8:00 - 17:00</p>
-                  </div>
-                </div>
+                <InfoItem icon={Phone} title="Telefon">
+                  <p className="text-muted-foreground">+381 69 334 9457</p>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Radnim danima 8:00 - 17:00
+                  </p>
+                </InfoItem>
+                <InfoItem icon={Mail} title="Email">
+                  <p className="text-muted-foreground">laserwooooddesign@gmail.com</p>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Odgovaramo u roku od 24h
+                  </p>
+                </InfoItem>
+                <InfoItem icon={MapPin} title="Adresa">
+                  <p className="text-muted-foreground">Pančevo, Srbija</p>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Tačna adresa na dogovoru
+                  </p>
+                </InfoItem>
+                <InfoItem icon={Clock} title="Radno vreme">
+                  <p className="text-muted-foreground">Ponedeljak - Petak</p>
+                  <p className="text-muted-foreground">8:00 - 17:00</p>
+                </InfoItem>
               </CardContent>
             </Card>
 
@@ -248,5 +225,23 @@ const Kontakt = () => {
     </div>
   );
 };
+
+import type { LucideIcon } from "lucide-react";
+
+interface InfoItemProps {
+  icon: LucideIcon;
+  title: string;
+  children: React.ReactNode;
+}
+
+const InfoItem = ({ icon: Icon, title, children }: InfoItemProps) => (
+  <div className="flex items-start space-x-4">
+    <Icon className="w-5 h-5 text-primary mt-1" aria-hidden="true" />
+    <div>
+      <h4 className="font-semibold mb-1">{title}</h4>
+      {children}
+    </div>
+  </div>
+);
 
 export default Kontakt;

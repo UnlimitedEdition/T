@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,16 +13,14 @@ import {
 } from "@/components/ui/select";
 import { Upload, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useWorks } from "@/hooks/queries/useWorks";
+import { useMaterials } from "@/hooks/queries/useMaterials";
 import {
-  createWork,
-  deleteWork,
-  getMaterials,
-  getWorks,
-  updateWork,
-  type Material,
-  type Work,
-  type WorkInput,
-} from "@/lib/supabase";
+  useCreateWork,
+  useDeleteWork,
+  useUpdateWork,
+} from "@/hooks/mutations/useWorkMutations";
+import type { Work, WorkInput } from "@/lib/supabase";
 import { UploadError, uploadPublicImage } from "@/lib/storage";
 
 interface FormState {
@@ -47,30 +45,16 @@ const emptyForm: FormState = {
 
 export default function AdminWorks() {
   const { toast } = useToast();
-  const [works, setWorks] = useState<Work[]>([]);
-  const [materials, setMaterials] = useState<Material[]>([]);
+  const { data: works, isLoading, isError } = useWorks();
+  const { data: materials } = useMaterials();
+  const createWork = useCreateWork();
+  const updateWork = useUpdateWork();
+  const deleteWork = useDeleteWork();
+
   const [editId, setEditId] = useState<number | null>(null);
   const [formData, setFormData] = useState<FormState>(emptyForm);
   const [uploading, setUploading] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
-
-  useEffect(() => {
-    void load();
-  }, []);
-
-  const load = async () => {
-    try {
-      const [w, m] = await Promise.all([getWorks(), getMaterials()]);
-      setWorks(w);
-      setMaterials(m);
-    } catch {
-      toast({
-        title: "Greška",
-        description: "Nije moguće učitati podatke.",
-        variant: "destructive",
-      });
-    }
-  };
 
   const handleEdit = (work: Work) => {
     setEditId(work.id);
@@ -92,15 +76,12 @@ export default function AdminWorks() {
     setFiles([]);
   };
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = (id: number) => {
     if (!window.confirm("Obrisati ovaj rad?")) return;
-    try {
-      await deleteWork(id);
-      toast({ title: "Rad obrisan" });
-      await load();
-    } catch {
-      toast({ title: "Greška pri brisanju", variant: "destructive" });
-    }
+    deleteWork.mutate(id, {
+      onSuccess: () => toast({ title: "Rad obrisan" }),
+      onError: () => toast({ title: "Greška pri brisanju", variant: "destructive" }),
+    });
   };
 
   const handleFilesSelected = (e: ChangeEvent<HTMLInputElement>) => {
@@ -120,7 +101,11 @@ export default function AdminWorks() {
           uploaded.push(url);
         } catch (err) {
           const message = err instanceof UploadError ? err.message : "Upload nije uspeo.";
-          toast({ title: `Greška: ${file.name}`, description: message, variant: "destructive" });
+          toast({
+            title: `Greška: ${file.name}`,
+            description: message,
+            variant: "destructive",
+          });
         }
       }
       return uploaded;
@@ -155,16 +140,15 @@ export default function AdminWorks() {
 
     try {
       if (editId) {
-        await updateWork(editId, payload);
+        await updateWork.mutateAsync({ id: editId, input: payload });
         toast({ title: "Rad ažuriran" });
       } else {
-        await createWork(payload);
+        await createWork.mutateAsync(payload);
         toast({ title: "Rad dodat" });
       }
       setEditId(null);
       setFormData(emptyForm);
       setFiles([]);
-      await load();
     } catch {
       toast({
         title: "Greška",
@@ -179,6 +163,8 @@ export default function AdminWorks() {
 
   const removeFile = (index: number) =>
     setFiles((prev) => prev.filter((_, i) => i !== index));
+
+  const saving = uploading || createWork.isPending || updateWork.isPending;
 
   return (
     <div className="p-6">
@@ -227,7 +213,7 @@ export default function AdminWorks() {
                 <SelectValue placeholder="Izaberite materijal" />
               </SelectTrigger>
               <SelectContent>
-                {materials.map((m) => (
+                {(materials ?? []).map((m) => (
                   <SelectItem key={m.id} value={m.id.toString()}>
                     {m.name}
                   </SelectItem>
@@ -324,8 +310,8 @@ export default function AdminWorks() {
             </div>
           )}
 
-          <Button onClick={handleSave} className="w-full" disabled={uploading}>
-            {uploading ? (
+          <Button onClick={handleSave} className="w-full" disabled={saving}>
+            {saving ? (
               <>
                 <Upload className="mr-2 h-4 w-4 animate-spin" />
                 Upload u toku...
@@ -339,11 +325,14 @@ export default function AdminWorks() {
         </div>
       </div>
 
+      {isLoading && <p className="text-muted-foreground">Učitavanje...</p>}
+      {isError && <p className="text-destructive">Greška pri učitavanju.</p>}
+
       <div className="space-y-4">
-        {works.map((work) => {
+        {works?.map((work) => {
           const materialName =
             work.materials?.name ??
-            materials.find((m) => m.id === work.material_id)?.name ??
+            (materials ?? []).find((m) => m.id === work.material_id)?.name ??
             "Nepoznato";
           return (
             <div key={work.id} className="border p-4 rounded-lg">
@@ -351,8 +340,7 @@ export default function AdminWorks() {
                 <div>
                   <h4 className="font-medium">{work.title}</h4>
                   <p className="text-sm text-muted-foreground">
-                    {work.dimensions} • {materialName} •{" "}
-                    {(work.tags ?? []).join(", ")}
+                    {work.dimensions} • {materialName} • {(work.tags ?? []).join(", ")}
                   </p>
                   {work.has_led && <Badge className="mt-1">LED</Badge>}
                 </div>
