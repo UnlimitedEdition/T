@@ -19,8 +19,7 @@ export const queryKeys = {
 
   reviews: {
     all: ["reviews"] as const,
-    list: (options: { verifiedOnly: boolean; limit?: number }) =>
-      ["reviews", options] as const,
+    list: (options: { verifiedOnly: boolean; limit?: number }) => ["reviews", options] as const,
   },
 
   faqs: {

@@ -15,11 +15,7 @@ import { Upload, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useWorks } from "@/hooks/queries/useWorks";
 import { useMaterials } from "@/hooks/queries/useMaterials";
-import {
-  useCreateWork,
-  useDeleteWork,
-  useUpdateWork,
-} from "@/hooks/mutations/useWorkMutations";
+import { useCreateWork, useDeleteWork, useUpdateWork } from "@/hooks/mutations/useWorkMutations";
 import type { Work, WorkInput } from "@/lib/supabase";
 import { UploadError, uploadPublicImage } from "@/lib/storage";
 
@@ -161,8 +157,7 @@ export default function AdminWorks() {
   const removeImage = (url: string) =>
     setFormData((prev) => ({ ...prev, images: prev.images.filter((img) => img !== url) }));
 
-  const removeFile = (index: number) =>
-    setFiles((prev) => prev.filter((_, i) => i !== index));
+  const removeFile = (index: number) => setFiles((prev) => prev.filter((_, i) => i !== index));
 
   const saving = uploading || createWork.isPending || updateWork.isPending;
 
@@ -174,9 +169,7 @@ export default function AdminWorks() {
       </div>
 
       <div className="bg-card p-6 rounded-lg border mb-8">
-        <h3 className="text-lg font-semibold mb-4">
-          {editId ? "Izmeni rad" : "Dodaj novi rad"}
-        </h3>
+        <h3 className="text-lg font-semibold mb-4">{editId ? "Izmeni rad" : "Dodaj novi rad"}</h3>
         <div className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="work-title">Naslov</Label>
@@ -257,7 +250,9 @@ export default function AdminWorks() {
                 file:text-sm file:font-semibold file:bg-accent file:text-foreground
                 hover:file:bg-accent/80"
             />
-            <p className="text-xs text-muted-foreground">Možete dodati više slika (max 2 MB svaka).</p>
+            <p className="text-xs text-muted-foreground">
+              Možete dodati više slika (max 2 MB svaka).
+            </p>
           </div>
 
           {files.length > 0 && (

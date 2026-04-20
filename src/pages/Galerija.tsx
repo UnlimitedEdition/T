@@ -41,8 +41,7 @@ const Galerija = () => {
     return (works ?? []).map((work) => ({
       id: work.id,
       title: work.title,
-      images:
-        work.images && work.images.length > 0 ? work.images : [PLACEHOLDER],
+      images: work.images && work.images.length > 0 ? work.images : [PLACEHOLDER],
       material: work.materials?.name ?? "Nepoznato",
       dimensions: work.dimensions ?? "Nepoznato",
       hasLED: work.has_led,
@@ -82,22 +81,14 @@ const Galerija = () => {
                 onClick={() => setSelectedFilter(filter.value)}
                 className="transition-all duration-300"
               >
-                {filter.value === "all" && (
-                  <Filter className="w-4 h-4 mr-2" aria-hidden="true" />
-                )}
+                {filter.value === "all" && <Filter className="w-4 h-4 mr-2" aria-hidden="true" />}
                 {filter.label}
               </Button>
             ))}
           </div>
 
-          {isLoading && (
-            <p className="text-center text-muted-foreground">Učitavanje galerije...</p>
-          )}
-          {isError && (
-            <p className="text-center text-destructive">
-              Nije moguće učitati galeriju.
-            </p>
-          )}
+          {isLoading && <p className="text-center text-muted-foreground">Učitavanje galerije...</p>}
+          {isError && <p className="text-center text-destructive">Nije moguće učitati galeriju.</p>}
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredItems.map((item) => (
@@ -176,9 +167,7 @@ const Galerija = () => {
                   </div>
 
                   <div className="space-y-4">
-                    <h3 className="text-xl font-bold text-foreground">
-                      {selectedItem.title}
-                    </h3>
+                    <h3 className="text-xl font-bold text-foreground">{selectedItem.title}</h3>
                     <div className="grid grid-cols-2 gap-4 text-sm">
                       <div>
                         <span className="text-muted-foreground">Materijal:</span>
@@ -190,23 +179,16 @@ const Galerija = () => {
                       </div>
                       <div>
                         <span className="text-muted-foreground">Kategorija:</span>
-                        <div className="font-medium capitalize">
-                          {selectedItem.category}
-                        </div>
+                        <div className="font-medium capitalize">{selectedItem.category}</div>
                       </div>
                       <div>
                         <span className="text-muted-foreground">LED osvetljenje:</span>
-                        <div className="font-medium">
-                          {selectedItem.hasLED ? "Da" : "Ne"}
-                        </div>
+                        <div className="font-medium">{selectedItem.hasLED ? "Da" : "Ne"}</div>
                       </div>
                     </div>
 
                     <div className="flex gap-3 pt-4">
-                      <Link
-                        to={`/konfigurator?workId=${selectedItem.id}`}
-                        className="flex-1"
-                      >
+                      <Link to={`/konfigurator?workId=${selectedItem.id}`} className="flex-1">
                         <Button variant="hero" className="w-full">
                           Poruči slično
                         </Button>

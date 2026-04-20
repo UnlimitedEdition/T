@@ -34,9 +34,7 @@ const FAQ = () => {
 
   const filteredFaqs = useMemo(() => {
     if (!faqs) return [];
-    return selectedCategory === "all"
-      ? faqs
-      : faqs.filter((f) => f.category === selectedCategory);
+    return selectedCategory === "all" ? faqs : faqs.filter((f) => f.category === selectedCategory);
   }, [faqs, selectedCategory]);
 
   return (
@@ -53,8 +51,7 @@ const FAQ = () => {
                 </h1>
               </div>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Pronađite odgovore na najčešće postavljena pitanja o našim proizvodima i
-                uslugama
+                Pronađite odgovore na najčešće postavljena pitanja o našim proizvodima i uslugama
               </p>
             </div>
 

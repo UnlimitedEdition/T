@@ -8,13 +8,7 @@
  * See docs/development.md for details.
  */
 
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[];
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export interface Database {
   public: {
@@ -103,10 +97,9 @@ export interface Database {
           minimum_order: number;
           updated_at: string;
         };
-        Insert: Omit<
-          Database["public"]["Tables"]["pricing_config"]["Row"],
-          "id" | "updated_at"
-        > & { id?: number };
+        Insert: Omit<Database["public"]["Tables"]["pricing_config"]["Row"], "id" | "updated_at"> & {
+          id?: number;
+        };
         Update: Partial<Database["public"]["Tables"]["pricing_config"]["Row"]>;
       };
       inquiries: {

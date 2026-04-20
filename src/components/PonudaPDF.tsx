@@ -51,8 +51,7 @@ const PonudaPDF = ({ config, price }: PonudaPDFProps) => (
 
       <View style={styles.section}>
         <Text style={styles.footer}>
-          Hvala što koristite naš konfigurator. Kontaktiraćemo vas u najkraćem
-          mogućem roku.
+          Hvala što koristite naš konfigurator. Kontaktiraćemo vas u najkraćem mogućem roku.
         </Text>
       </View>
     </Page>

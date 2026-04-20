@@ -42,9 +42,7 @@ const AdminAuth = ({ onAuthenticated }: AdminAuthProps) => {
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>Admin pristup</CardTitle>
-          <CardDescription>
-            Prijavite se kako biste upravljali sadržajem sajta.
-          </CardDescription>
+          <CardDescription>Prijavite se kako biste upravljali sadržajem sajta.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>

@@ -6,7 +6,7 @@ const PolitikaPrivatnosti = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      
+
       <main className="container mx-auto px-4 py-24">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-12">
@@ -14,7 +14,7 @@ const PolitikaPrivatnosti = () => {
               Politika privatnosti
             </h1>
             <p className="text-xl text-muted-foreground">
-              Poslednje ažuriranje: {new Date().toLocaleDateString('sr-RS')}
+              Poslednje ažuriranje: {new Date().toLocaleDateString("sr-RS")}
             </p>
           </div>
 
@@ -25,9 +25,10 @@ const PolitikaPrivatnosti = () => {
               </CardHeader>
               <CardContent className="prose prose-gray max-w-none">
                 <p>
-                  Laser Wood Design ("mi", "naša kompanija", "naš sajt") poštuje privatnost naših korisnika i posvećeni smo 
-                  zaštiti ličnih podataka koje nam poveravate. Ova politika privatnosti objašnjava kako prikupljamo, 
-                  koristimo, čuvamo i štitimo vaše lične podatke kada koristite naš veb sajt ili naše usluge.
+                  Laser Wood Design ("mi", "naša kompanija", "naš sajt") poštuje privatnost naših
+                  korisnika i posvećeni smo zaštiti ličnih podataka koje nam poveravate. Ova
+                  politika privatnosti objašnjava kako prikupljamo, koristimo, čuvamo i štitimo vaše
+                  lične podatke kada koristite naš veb sajt ili naše usluge.
                 </p>
               </CardContent>
             </Card>
@@ -50,7 +51,7 @@ const PolitikaPrivatnosti = () => {
                     <li>Informacije o željenim proizvodima/uslugama</li>
                   </ul>
                 </div>
-                
+
                 <div>
                   <h4 className="font-semibold mb-2">2.2 Tehnički podaci</h4>
                   <p className="text-muted-foreground">
@@ -77,7 +78,9 @@ const PolitikaPrivatnosti = () => {
                 <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
                   <li>Za pružanje naših usluga laserskog graviranja</li>
                   <li>Za komunikaciju sa vama u vezi sa vašim zahtevima</li>
-                  <li>Za slanje ponuda i informacija o novim proizvodima (samo uz vašu saglasnost)</li>
+                  <li>
+                    Za slanje ponuda i informacija o novim proizvodima (samo uz vašu saglasnost)
+                  </li>
                   <li>Za poboljšanje našeg sajta i usluga</li>
                   <li>Za ispunjavanje zakonskih obaveza</li>
                 </ul>
@@ -90,11 +93,15 @@ const PolitikaPrivatnosti = () => {
               </CardHeader>
               <CardContent>
                 <p className="text-muted-foreground mb-4">
-                  Ne prodajemo, ne iznajmljujemo niti ne delimo vaše lične podatke sa trećim licima, osim u sledećim slučajevima:
+                  Ne prodajemo, ne iznajmljujemo niti ne delimo vaše lične podatke sa trećim licima,
+                  osim u sledećim slučajevima:
                 </p>
                 <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
                   <li>Sa vašom izričitom saglasnosću</li>
-                  <li>Sa pružaocima usluga koji nam pomažu u poslovanju (poštanske službe, platni procesori)</li>
+                  <li>
+                    Sa pružaocima usluga koji nam pomažu u poslovanju (poštanske službe, platni
+                    procesori)
+                  </li>
                   <li>Kada to zahteva zakon ili sudska odluka</li>
                   <li>Za zaštitu naših prava ili bezbednosti korisnika</li>
                 </ul>
@@ -107,9 +114,10 @@ const PolitikaPrivatnosti = () => {
               </CardHeader>
               <CardContent>
                 <p className="text-muted-foreground">
-                  Primenjujemo odgovarajuće tehničke i organizacione mere bezbednosti kako bismo zaštitili vaše lične 
-                  podatke od neovlašćenog pristupa, korišćenja, izmene ili uništavanja. Koristimo SSL enkripciju za 
-                  sve komunikacije i redovno ažuriramo naše bezbednosne protokole.
+                  Primenjujemo odgovarajuće tehničke i organizacione mere bezbednosti kako bismo
+                  zaštitili vaše lične podatke od neovlašćenog pristupa, korišćenja, izmene ili
+                  uništavanja. Koristimo SSL enkripciju za sve komunikacije i redovno ažuriramo naše
+                  bezbednosne protokole.
                 </p>
               </CardContent>
             </Card>
@@ -138,9 +146,10 @@ const PolitikaPrivatnosti = () => {
               </CardHeader>
               <CardContent>
                 <p className="text-muted-foreground">
-                  Naš sajt koristi kolačiće za poboljšanje vašeg iskustva korišćenja. Kolačići su mali fajlovi 
-                  koji se čuvaju na vašem uređaju. Možete kontrolisati korišćenje kolačića putem postavki vašeg pregledača. 
-                  Više informacija o kolačićima možete pronaći na našoj stranici o kolačićima.
+                  Naš sajt koristi kolačiće za poboljšanje vašeg iskustva korišćenja. Kolačići su
+                  mali fajlovi koji se čuvaju na vašem uređaju. Možete kontrolisati korišćenje
+                  kolačića putem postavki vašeg pregledača. Više informacija o kolačićima možete
+                  pronaći na našoj stranici o kolačićima.
                 </p>
               </CardContent>
             </Card>
@@ -151,7 +160,8 @@ const PolitikaPrivatnosti = () => {
               </CardHeader>
               <CardContent>
                 <p className="text-muted-foreground mb-4">
-                  Ako imate pitanja o ovoj politici privatnosti ili želite da ostvarite svoja prava, kontaktirajte nas:
+                  Ako imate pitanja o ovoj politici privatnosti ili želite da ostvarite svoja prava,
+                  kontaktirajte nas:
                 </p>
                 <div className="space-y-2 text-muted-foreground">
                   <p>Email: laserwooooddesign@gmail.com</p>
@@ -163,7 +173,7 @@ const PolitikaPrivatnosti = () => {
           </div>
         </div>
       </main>
-      
+
       <Footer />
     </div>
   );

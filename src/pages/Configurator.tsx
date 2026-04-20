@@ -73,10 +73,8 @@ const Configurator = () => {
       }),
   );
 
-  const handleChange = <K extends keyof ConfiguratorState>(
-    key: K,
-    value: ConfiguratorState[K],
-  ) => setConfig((prev) => ({ ...prev, [key]: value }));
+  const handleChange = <K extends keyof ConfiguratorState>(key: K, value: ConfiguratorState[K]) =>
+    setConfig((prev) => ({ ...prev, [key]: value }));
 
   const handleSubmitInquiry = async (values: InquiryFormValues) => {
     if (!config.materialId) return;
@@ -123,8 +121,7 @@ const Configurator = () => {
               Konfigurator table
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Kreirajte vašu personalizovanu tablu uz trenutni pregled i kalkulaciju
-              cene
+              Kreirajte vašu personalizovanu tablu uz trenutni pregled i kalkulaciju cene
             </p>
           </div>
 

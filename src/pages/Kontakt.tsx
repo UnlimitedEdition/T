@@ -4,13 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Phone, Mail, MapPin, Clock, Send, Loader2 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -68,12 +62,10 @@ const Kontakt = () => {
 
       <main className="container mx-auto px-4 py-24">
         <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl font-bold text-primary mb-4">
-            Kontaktirajte nas
-          </h1>
+          <h1 className="text-4xl md:text-5xl font-bold text-primary mb-4">Kontaktirajte nas</h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Imate pitanja o našim uslugama? Želite da napravite jedinstvenu tablu?
-            Kontaktirajte nas i ostvarite svoje ideje.
+            Imate pitanja o našim uslugama? Želite da napravite jedinstvenu tablu? Kontaktirajte nas
+            i ostvarite svoje ideje.
           </p>
         </div>
 
@@ -86,11 +78,7 @@ const Kontakt = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <form
-                onSubmit={handleSubmit(onSubmit)}
-                className="space-y-6"
-                noValidate
-              >
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="name">Ime i prezime *</Label>
@@ -170,21 +158,15 @@ const Kontakt = () => {
               <CardContent className="space-y-6">
                 <InfoItem icon={Phone} title="Telefon">
                   <p className="text-muted-foreground">+381 69 334 9457</p>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Radnim danima 8:00 - 17:00
-                  </p>
+                  <p className="text-sm text-muted-foreground mt-1">Radnim danima 8:00 - 17:00</p>
                 </InfoItem>
                 <InfoItem icon={Mail} title="Email">
                   <p className="text-muted-foreground">laserwooooddesign@gmail.com</p>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Odgovaramo u roku od 24h
-                  </p>
+                  <p className="text-sm text-muted-foreground mt-1">Odgovaramo u roku od 24h</p>
                 </InfoItem>
                 <InfoItem icon={MapPin} title="Adresa">
                   <p className="text-muted-foreground">Pančevo, Srbija</p>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Tačna adresa na dogovoru
-                  </p>
+                  <p className="text-sm text-muted-foreground mt-1">Tačna adresa na dogovoru</p>
                 </InfoItem>
                 <InfoItem icon={Clock} title="Radno vreme">
                   <p className="text-muted-foreground">Ponedeljak - Petak</p>

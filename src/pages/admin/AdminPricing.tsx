@@ -23,9 +23,7 @@ export default function AdminPricing() {
   const handleChange = (id: number, field: NumericField, value: string) => {
     const parsed = Number.parseFloat(value);
     setConfigs((prev) =>
-      prev.map((c) =>
-        c.id === id ? { ...c, [field]: Number.isFinite(parsed) ? parsed : 0 } : c,
-      ),
+      prev.map((c) => (c.id === id ? { ...c, [field]: Number.isFinite(parsed) ? parsed : 0 } : c)),
     );
   };
 
@@ -77,11 +75,7 @@ export default function AdminPricing() {
                 onChange={(v) => handleChange(c.id, "model_double_multiplier", v)}
               />
             </div>
-            <Button
-              size="sm"
-              onClick={() => handleSave(c.id)}
-              disabled={updatePricing.isPending}
-            >
+            <Button size="sm" onClick={() => handleSave(c.id)} disabled={updatePricing.isPending}>
               Sačuvaj
             </Button>
           </div>

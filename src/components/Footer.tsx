@@ -2,15 +2,16 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { 
-  Phone, 
-  Mail, 
-  MapPin, 
-  Clock, 
-  Instagram, 
-  Play, 
-  MessageCircle, 
-  MessageSquare, Send 
+import {
+  Phone,
+  Mail,
+  MapPin,
+  Clock,
+  Instagram,
+  Play,
+  MessageCircle,
+  MessageSquare,
+  Send,
 } from "lucide-react";
 
 const Footer = () => {
@@ -24,11 +25,11 @@ const Footer = () => {
             <div>
               <h3 className="text-xl font-bold mb-2">Laser Wood Design</h3>
               <p className="text-primary-foreground/80 text-sm leading-relaxed">
-                Profesionalno lasersko graviranje na drvetu, akrilu i metalu. 
-                Kreiramo unikatne personalizovane table za vaš dom i poslovni prostor.
+                Profesionalno lasersko graviranje na drvetu, akrilu i metalu. Kreiramo unikatne
+                personalizovane table za vaš dom i poslovni prostor.
               </p>
             </div>
-            
+
             {/* Social Icons */}
             <div className="flex space-x-3">
               {/* Instagram */}
@@ -44,7 +45,8 @@ const Footer = () => {
                   rel="noopener noreferrer"
                   aria-label="Instagram"
                 >
-                  <Instagram className="w-6 h-6 text-[#E1306C]" /> {/* Instagram crveno-ljubičasto */}
+                  <Instagram className="w-6 h-6 text-[#E1306C]" />{" "}
+                  {/* Instagram crveno-ljubičasto */}
                 </a>
               </Button>
 
@@ -62,7 +64,10 @@ const Footer = () => {
                   aria-label="TikTok"
                 >
                   <div className="w-6 h-6">
-                    <Play className="w-6 h-6 text-black fill-white" style={{ transform: 'scaleX(-1)' }} />
+                    <Play
+                      className="w-6 h-6 text-black fill-white"
+                      style={{ transform: "scaleX(-1)" }}
+                    />
                   </div>
                 </a>
               </Button>
@@ -108,33 +113,51 @@ const Footer = () => {
             <h4 className="font-semibold mb-4">Brzi linkovi</h4>
             <ul className="space-y-3 text-sm">
               <li>
-                <Link to="/konfigurator" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
+                <Link
+                  to="/konfigurator"
+                  className="text-primary-foreground/80 hover:text-primary-foreground transition-colors"
+                >
                   Kalkulator
                 </Link>
               </li>
               <li>
-                <Link to="/materijali" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
+                <Link
+                  to="/materijali"
+                  className="text-primary-foreground/80 hover:text-primary-foreground transition-colors"
+                >
                   Materijali
                 </Link>
               </li>
               <li>
-                <Link to="/galerija" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
+                <Link
+                  to="/galerija"
+                  className="text-primary-foreground/80 hover:text-primary-foreground transition-colors"
+                >
                   Galerija radova
                 </Link>
               </li>
               <li>
-                <Link to="/kontakt" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
+                <Link
+                  to="/kontakt"
+                  className="text-primary-foreground/80 hover:text-primary-foreground transition-colors"
+                >
                   Kontakt
                 </Link>
               </li>
               <li>
-                <Link to="/recenzije" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
+                <Link
+                  to="/recenzije"
+                  className="text-primary-foreground/80 hover:text-primary-foreground transition-colors"
+                >
                   Recenzije
                 </Link>
               </li>
               <li>
-                <Link to="/faq" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
-                 Često postavljana pitanja
+                <Link
+                  to="/faq"
+                  className="text-primary-foreground/80 hover:text-primary-foreground transition-colors"
+                >
+                  Često postavljana pitanja
                 </Link>
               </li>
             </ul>
@@ -204,15 +227,24 @@ const Footer = () => {
           <div className="text-sm text-primary-foreground/60">
             © 2025 Septembar [Laser Wood Design Milan Tošić]. Sva prava zadržana.
           </div>
-          
+
           <div className="flex space-x-6 text-sm">
-            <Link to="/politika-privatnosti" className="text-primary-foreground/60 hover:text-primary-foreground transition-colors">
+            <Link
+              to="/politika-privatnosti"
+              className="text-primary-foreground/60 hover:text-primary-foreground transition-colors"
+            >
               Politika privatnosti
             </Link>
-            <Link to="/uslovi-koriscenja" className="text-primary-foreground/60 hover:text-primary-foreground transition-colors">
+            <Link
+              to="/uslovi-koriscenja"
+              className="text-primary-foreground/60 hover:text-primary-foreground transition-colors"
+            >
               Uslovi korišćenja
             </Link>
-            <Link to="/cookies" className="text-primary-foreground/60 hover:text-primary-foreground transition-colors">
+            <Link
+              to="/cookies"
+              className="text-primary-foreground/60 hover:text-primary-foreground transition-colors"
+            >
               Cookies
             </Link>
           </div>

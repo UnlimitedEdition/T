@@ -28,8 +28,7 @@ const renderStars = (rating: number) =>
 const Recenzije = () => {
   const { data: reviews, isLoading, isError } = useReviews({ limit: 6 });
   const list = reviews ?? [];
-  const averageRating =
-    list.length > 0 ? list.reduce((s, r) => s + r.rating, 0) / list.length : 0;
+  const averageRating = list.length > 0 ? list.reduce((s, r) => s + r.rating, 0) / list.length : 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -45,8 +44,7 @@ const Recenzije = () => {
               </h1>
             </div>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-6">
-              Pročitajte šta kažu naši zadovoljni klijenti o kvalitetu naših proizvoda i
-              usluga
+              Pročitajte šta kažu naši zadovoljni klijenti o kvalitetu naših proizvoda i usluga
             </p>
 
             {!isLoading && list.length > 0 && (
@@ -54,17 +52,10 @@ const Recenzije = () => {
                 <div className="flex items-center gap-1">
                   {renderStars(Math.round(averageRating))}
                 </div>
-                <span className="text-2xl font-bold text-primary">
-                  {averageRating.toFixed(1)}
-                </span>
+                <span className="text-2xl font-bold text-primary">{averageRating.toFixed(1)}</span>
                 <span className="text-muted-foreground">
                   ({list.length}{" "}
-                  {list.length === 1
-                    ? "recenzija"
-                    : list.length < 5
-                      ? "recenzije"
-                      : "recenzija"}
-                  )
+                  {list.length === 1 ? "recenzija" : list.length < 5 ? "recenzije" : "recenzija"})
                 </span>
               </div>
             )}
@@ -72,9 +63,7 @@ const Recenzije = () => {
 
           <div className="max-w-6xl mx-auto">
             {isError && (
-              <p className="text-center text-destructive">
-                Nije moguće učitati recenzije.
-              </p>
+              <p className="text-center text-destructive">Nije moguće učitati recenzije.</p>
             )}
             {isLoading ? (
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -118,10 +107,7 @@ const Recenzije = () => {
                             </h4>
                             {review.verified && (
                               <Badge variant="secondary" className="text-xs">
-                                <Verified
-                                  className="w-3 h-3 mr-1"
-                                  aria-hidden="true"
-                                />
+                                <Verified className="w-3 h-3 mr-1" aria-hidden="true" />
                                 Verifikovano
                               </Badge>
                             )}

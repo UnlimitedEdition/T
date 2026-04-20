@@ -54,11 +54,7 @@ export default function InquiryForm({
         <CardTitle>Pošaljite upit za ponudu</CardTitle>
       </CardHeader>
       <CardContent>
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="space-y-4"
-          noValidate
-        >
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="customerName">Ime i prezime *</Label>
@@ -69,9 +65,7 @@ export default function InquiryForm({
                 {...register("customer_name")}
               />
               {errors.customer_name && (
-                <p className="text-xs text-destructive">
-                  {errors.customer_name.message}
-                </p>
+                <p className="text-xs text-destructive">{errors.customer_name.message}</p>
               )}
             </div>
             <div className="space-y-2">
@@ -84,18 +78,12 @@ export default function InquiryForm({
                 {...register("customer_email")}
               />
               {errors.customer_email && (
-                <p className="text-xs text-destructive">
-                  {errors.customer_email.message}
-                </p>
+                <p className="text-xs text-destructive">{errors.customer_email.message}</p>
               )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="customerPhone">Telefon</Label>
-              <Input
-                id="customerPhone"
-                autoComplete="tel"
-                {...register("customer_phone")}
-              />
+              <Input id="customerPhone" autoComplete="tel" {...register("customer_phone")} />
             </div>
           </div>
 
@@ -112,9 +100,7 @@ export default function InquiryForm({
               <Row label="Dimenzije" value={`${config.width}mm × ${config.height}mm`} />
               <Row label="Materijal" value={materialName} />
               <Row label="Model" value={MODEL_LABEL[config.model]} />
-              {config.ledLighting && (
-                <Row label="LED osvetljenje" value={config.ledType} accent />
-              )}
+              {config.ledLighting && <Row label="LED osvetljenje" value={config.ledType} accent />}
               <Separator className="my-2" />
               <div className="flex justify-between font-semibold text-base">
                 <span>Procenjena cena:</span>
@@ -125,18 +111,10 @@ export default function InquiryForm({
 
           <div className="flex gap-4">
             <Button type="submit" disabled={isSubmitting} className="flex-1" size="lg">
-              {isSubmitting && (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
-              )}
+              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
               Pošalji upit
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onCancel}
-              className="flex-1"
-              size="lg"
-            >
+            <Button type="button" variant="outline" onClick={onCancel} className="flex-1" size="lg">
               Otkaži
             </Button>
           </div>

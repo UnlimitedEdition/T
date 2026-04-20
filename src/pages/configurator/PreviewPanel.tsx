@@ -33,9 +33,7 @@ export default function PreviewPanel({ config, materials }: PreviewPanelProps) {
           </div>
           <div className="flex justify-between">
             <span>Površina:</span>
-            <span>
-              {((config.width * config.height) / 1_000_000).toFixed(4)} m²
-            </span>
+            <span>{((config.width * config.height) / 1_000_000).toFixed(4)} m²</span>
           </div>
           <div className="flex justify-between">
             <span>Materijal:</span>

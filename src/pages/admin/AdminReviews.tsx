@@ -35,14 +35,10 @@ export default function AdminReviews() {
       {isError && <p className="text-destructive">Greška pri učitavanju recenzija.</p>}
       <div className="space-y-4">
         {reviews?.map((r) => (
-          <div
-            key={r.id}
-            className="border p-4 rounded-lg flex items-center justify-between gap-4"
-          >
+          <div key={r.id} className="border p-4 rounded-lg flex items-center justify-between gap-4">
             <div className="min-w-0">
               <h4 className="font-medium">
-                {r.customer_name}{" "}
-                <span aria-label={`${r.rating} od 5 zvezdica`}>★{r.rating}</span>
+                {r.customer_name} <span aria-label={`${r.rating} od 5 zvezdica`}>★{r.rating}</span>
               </h4>
               <p className="text-sm text-muted-foreground line-clamp-2">{r.comment}</p>
               {r.photo_url && (

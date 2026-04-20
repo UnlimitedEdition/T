@@ -13,8 +13,7 @@ export function useCreateFAQ() {
 export function useUpdateFAQ() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, input }: { id: number; input: Partial<FAQInput> }) =>
-      updateFAQ(id, input),
+    mutationFn: ({ id, input }: { id: number; input: Partial<FAQInput> }) => updateFAQ(id, input),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.faqs.all }),
   });
 }

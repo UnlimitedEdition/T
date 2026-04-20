@@ -31,9 +31,7 @@ const Hero = () => {
   if (loading || !settings || !stats) {
     return (
       <section className="py-20 lg:py-32">
-        <div className="container mx-auto px-4 text-center">
-          Učitavanje...
-        </div>
+        <div className="container mx-auto px-4 text-center">Učitavanje...</div>
       </section>
     );
   }
@@ -51,13 +49,16 @@ const Hero = () => {
           <div className="space-y-8">
             <div className="inline-flex items-center px-4 py-2 bg-secondary rounded-full text-sm font-medium">
               <Zap className="w-4 h-4 mr-2 text-accent" />
-              {settings.hero_badges.join(' • ')}
+              {settings.hero_badges.join(" • ")}
             </div>
 
             <div className="space-y-6">
               <h1 className="text-4xl lg:text-6xl font-bold text-foreground leading-tight">
-                {settings.hero_title.split(' ')[0]}
-                <span className="bg-gradient-hero bg-clip-text text-transparent"> {settings.hero_title.split(' ').slice(1).join(' ')}</span>
+                {settings.hero_title.split(" ")[0]}
+                <span className="bg-gradient-hero bg-clip-text text-transparent">
+                  {" "}
+                  {settings.hero_title.split(" ").slice(1).join(" ")}
+                </span>
               </h1>
 
               <p className="text-xl text-muted-foreground leading-relaxed max-w-lg">
@@ -72,7 +73,7 @@ const Hero = () => {
                   {[...Array(5)].map((_, i) => (
                     <Star
                       key={i}
-                      className={`w-4 h-4 ${i < Math.floor(stats.avg_rating) ? 'fill-gold text-gold' : 'text-muted-foreground'}`}
+                      className={`w-4 h-4 ${i < Math.floor(stats.avg_rating) ? "fill-gold text-gold" : "text-muted-foreground"}`}
                     />
                   ))}
                 </div>
@@ -104,15 +105,21 @@ const Hero = () => {
             {/* Stats */}
             <div className="grid grid-cols-3 gap-6 pt-8">
               <div className="text-center">
-                <div className="text-2xl font-bold text-foreground">{stats.completed_projects}+</div>
+                <div className="text-2xl font-bold text-foreground">
+                  {stats.completed_projects}+
+                </div>
                 <div className="text-sm text-muted-foreground">Završenih projekata</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-foreground">{settings.stat_delivery_time}</div>
+                <div className="text-2xl font-bold text-foreground">
+                  {settings.stat_delivery_time}
+                </div>
                 <div className="text-sm text-muted-foreground">Brzina isporuke</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-foreground">{settings.stat_satisfaction_percent}%</div>
+                <div className="text-2xl font-bold text-foreground">
+                  {settings.stat_satisfaction_percent}%
+                </div>
                 <div className="text-sm text-muted-foreground">Zadovoljni klijenti</div>
               </div>
             </div>
@@ -126,7 +133,9 @@ const Hero = () => {
                   {/* Sample laser engraved sign */}
                   <div className="border-2 border-dashed border-accent/30 rounded-lg p-6 text-center">
                     <div className="text-2xl font-bold text-primary mb-2">PORODICA PETROVIĆ</div>
-                    <div className="text-sm text-muted-foreground mb-4">Bulevar Oslobođenja 123</div>
+                    <div className="text-sm text-muted-foreground mb-4">
+                      Bulevar Oslobođenja 123
+                    </div>
                     <div className="w-full h-2 bg-gradient-accent rounded opacity-50"></div>
                   </div>
 

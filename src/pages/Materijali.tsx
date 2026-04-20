@@ -28,16 +28,11 @@ const Materijali = () => {
             Materijali za vaše table
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Birajte između različitih materijala prema vašim potrebama i estetskim
-            preferencijama
+            Birajte između različitih materijala prema vašim potrebama i estetskim preferencijama
           </p>
         </div>
 
-        {isError && (
-          <p className="text-center text-destructive">
-            Nije moguće učitati materijale.
-          </p>
-        )}
+        {isError && <p className="text-center text-destructive">Nije moguće učitati materijale.</p>}
 
         <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
           {(materials ?? []).map((material) => (
@@ -57,9 +52,7 @@ const Materijali = () => {
 
               <CardHeader className="pb-4">
                 <div>
-                  <CardTitle className="text-xl text-foreground mb-2">
-                    {material.name}
-                  </CardTitle>
+                  <CardTitle className="text-xl text-foreground mb-2">{material.name}</CardTitle>
                   <p className="text-muted-foreground text-sm leading-relaxed">
                     {material.description}
                   </p>
@@ -74,8 +67,7 @@ const Materijali = () => {
                       alt={material.name}
                       className="w-full h-full object-cover rounded-lg"
                       onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).src =
-                          "/api/placeholder/400/300";
+                        (e.currentTarget as HTMLImageElement).src = "/api/placeholder/400/300";
                       }}
                     />
                   ) : (
@@ -83,12 +75,11 @@ const Materijali = () => {
                       Nema slike
                     </div>
                   )}
-                  {material.thickness_options &&
-                    material.thickness_options.length > 0 && (
-                      <div className="absolute bottom-2 right-2 bg-background/80 text-xs font-bold px-2 py-1 rounded text-foreground">
-                        {material.thickness_options[0]}mm
-                      </div>
-                    )}
+                  {material.thickness_options && material.thickness_options.length > 0 && (
+                    <div className="absolute bottom-2 right-2 bg-background/80 text-xs font-bold px-2 py-1 rounded text-foreground">
+                      {material.thickness_options[0]}mm
+                    </div>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 text-sm">
@@ -130,24 +121,16 @@ const Materijali = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <span className="text-sm font-medium text-muted-foreground">
-                    Karakteristike:
-                  </span>
+                  <span className="text-sm font-medium text-muted-foreground">Karakteristike:</span>
                   <div className="grid grid-cols-2 gap-1">
-                    {[
-                      "Glatka površina",
-                      "Lako čišćenje",
-                      "Klasičan dizajn",
-                      "Ekonomičan",
-                    ].map((item) => (
-                      <div key={item} className="flex items-center space-x-2 text-sm">
-                        <Check
-                          className="w-3 h-3 text-accent flex-shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span className="text-foreground">{item}</span>
-                      </div>
-                    ))}
+                    {["Glatka površina", "Lako čišćenje", "Klasičan dizajn", "Ekonomičan"].map(
+                      (item) => (
+                        <div key={item} className="flex items-center space-x-2 text-sm">
+                          <Check className="w-3 h-3 text-accent flex-shrink-0" aria-hidden="true" />
+                          <span className="text-foreground">{item}</span>
+                        </div>
+                      ),
+                    )}
                   </div>
                 </div>
 
@@ -171,32 +154,20 @@ const Materijali = () => {
               </h3>
               <div className="grid md:grid-cols-3 gap-6 text-sm">
                 <div className="text-center">
-                  <Thermometer
-                    className="w-8 h-8 text-primary mx-auto mb-2"
-                    aria-hidden="true"
-                  />
-                  <h4 className="font-medium text-foreground mb-1">
-                    Spoljašnja upotreba
-                  </h4>
+                  <Thermometer className="w-8 h-8 text-primary mx-auto mb-2" aria-hidden="true" />
+                  <h4 className="font-medium text-foreground mb-1">Spoljašnja upotreba</h4>
                   <p className="text-muted-foreground">
                     Preporučujemo akril ili metal za dugotrajnost
                   </p>
                 </div>
                 <div className="text-center">
-                  <Droplets
-                    className="w-8 h-8 text-accent mx-auto mb-2"
-                    aria-hidden="true"
-                  />
+                  <Droplets className="w-8 h-8 text-accent mx-auto mb-2" aria-hidden="true" />
                   <h4 className="font-medium text-foreground mb-1">LED osvetljenje</h4>
-                  <p className="text-muted-foreground">
-                    Akril je najbolji izbor za svetleće table
-                  </p>
+                  <p className="text-muted-foreground">Akril je najbolji izbor za svetleće table</p>
                 </div>
                 <div className="text-center">
                   <Home className="w-8 h-8 text-gold mx-auto mb-2" aria-hidden="true" />
-                  <h4 className="font-medium text-foreground mb-1">
-                    Unutrašnja upotreba
-                  </h4>
+                  <h4 className="font-medium text-foreground mb-1">Unutrašnja upotreba</h4>
                   <p className="text-muted-foreground">
                     Svi materijali su pogodni, lesonit je ekonomičan
                   </p>

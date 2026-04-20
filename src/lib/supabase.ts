@@ -1,17 +1,13 @@
 import { createClient } from "@supabase/supabase-js";
 import { env } from "./env";
 
-export const supabase = createClient(
-  env.VITE_SUPABASE_URL,
-  env.VITE_SUPABASE_ANON_KEY,
-  {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true,
-    },
+export const supabase = createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
   },
-);
+});
 
 // ============================================================================
 // Domain types
@@ -210,7 +206,10 @@ export const createMaterial = async (material: MaterialInput): Promise<void> => 
   if (error) throw error;
 };
 
-export const updateMaterial = async (id: number, material: Partial<MaterialInput>): Promise<void> => {
+export const updateMaterial = async (
+  id: number,
+  material: Partial<MaterialInput>,
+): Promise<void> => {
   const { error } = await supabase.from("materials").update(material).eq("id", id);
   if (error) throw error;
 };
@@ -259,10 +258,9 @@ export interface ReviewsOptions {
   limit?: number;
 }
 
-export const getReviews = async ({
-  verifiedOnly = true,
-  limit,
-}: ReviewsOptions = {}): Promise<Review[]> => {
+export const getReviews = async ({ verifiedOnly = true, limit }: ReviewsOptions = {}): Promise<
+  Review[]
+> => {
   let query = supabase.from("reviews").select("*").order("created_at", { ascending: false });
   if (verifiedOnly) query = query.eq("verified", true);
   if (limit) query = query.limit(limit);
@@ -356,10 +354,7 @@ export const submitInquiry = async (inquiry: InquiryInput): Promise<void> => {
 // ============================================================================
 
 export const getPricingConfig = async (): Promise<PricingConfig[]> => {
-  const { data, error } = await supabase
-    .from("pricing_config")
-    .select("*")
-    .order("material_id");
+  const { data, error } = await supabase.from("pricing_config").select("*").order("material_id");
   if (error) throw error;
   return (data ?? []) as PricingConfig[];
 };
@@ -398,9 +393,7 @@ export interface PriceBreakdown {
   material_name?: string;
 }
 
-export const calculatePrice = async (
-  params: CalculatePriceInput,
-): Promise<PriceBreakdown> => {
+export const calculatePrice = async (params: CalculatePriceInput): Promise<PriceBreakdown> => {
   const { data: material, error: mError } = await supabase
     .from("materials")
     .select("name, price_per_m2")

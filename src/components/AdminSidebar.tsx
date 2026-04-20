@@ -32,7 +32,10 @@ const AdminSidebar = () => {
   };
 
   return (
-    <aside className="w-64 bg-card border-r h-screen fixed flex flex-col" aria-label="Admin navigation">
+    <aside
+      className="w-64 bg-card border-r h-screen fixed flex flex-col"
+      aria-label="Admin navigation"
+    >
       <div className="p-6">
         <h2 className="text-xl font-bold">Admin Panel</h2>
       </div>

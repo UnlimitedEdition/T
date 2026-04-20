@@ -6,15 +6,13 @@ const Cookies = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      
+
       <main className="container mx-auto px-4 py-24">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-12">
-            <h1 className="text-4xl md:text-5xl font-bold text-primary mb-4">
-              Politika kolačića
-            </h1>
+            <h1 className="text-4xl md:text-5xl font-bold text-primary mb-4">Politika kolačića</h1>
             <p className="text-xl text-muted-foreground">
-              Poslednje ažuriranje: {new Date().toLocaleDateString('sr-RS')}
+              Poslednje ažuriranje: {new Date().toLocaleDateString("sr-RS")}
             </p>
           </div>
 
@@ -25,10 +23,11 @@ const Cookies = () => {
               </CardHeader>
               <CardContent className="prose prose-gray max-w-none">
                 <p>
-                  Kolačići (cookies) su mali tekstualni fajlovi koji se čuvaju na vašem uređaju (računar, tablet, telefon) 
-                  kada posetite naš veb sajt. Oni omogućavaju sajtu da "zapamti" vaše radnje i postavke 
-                  (kao što su jezik, veličina fonta i druge preferencije prikaza) tokom određenog vremenskog perioda, 
-                  tako da ih ne morate ponovo unositi svaki put kada posetite sajt ili se krećete kroz stranice.
+                  Kolačići (cookies) su mali tekstualni fajlovi koji se čuvaju na vašem uređaju
+                  (računar, tablet, telefon) kada posetite naš veb sajt. Oni omogućavaju sajtu da
+                  "zapamti" vaše radnje i postavke (kao što su jezik, veličina fonta i druge
+                  preferencije prikaza) tokom određenog vremenskog perioda, tako da ih ne morate
+                  ponovo unositi svaki put kada posetite sajt ili se krećete kroz stranice.
                 </p>
               </CardContent>
             </Card>
@@ -59,7 +58,8 @@ const Cookies = () => {
                 <div>
                   <h4 className="font-semibold mb-2 text-primary">1. Neophodni kolačići</h4>
                   <p className="text-muted-foreground mb-2">
-                    Ovi kolačići su neophodni za osnovno funkcionisanje sajta i ne mogu se onemogućiti.
+                    Ovi kolačići su neophodni za osnovno funkcionisanje sajta i ne mogu se
+                    onemogućiti.
                   </p>
                   <ul className="list-disc pl-6 space-y-1 text-sm text-muted-foreground">
                     <li>Kolačići za bezbednost</li>
@@ -71,7 +71,8 @@ const Cookies = () => {
                 <div>
                   <h4 className="font-semibold mb-2 text-primary">2. Analitički kolačići</h4>
                   <p className="text-muted-foreground mb-2">
-                    Pomažu nam da razumemo kako posetioci koriste naš sajt prikupljanjem informacija anonimno.
+                    Pomažu nam da razumemo kako posetioci koriste naš sajt prikupljanjem informacija
+                    anonimno.
                   </p>
                   <ul className="list-disc pl-6 space-y-1 text-sm text-muted-foreground">
                     <li>Google Analytics kolačići</li>
@@ -83,7 +84,8 @@ const Cookies = () => {
                 <div>
                   <h4 className="font-semibold mb-2 text-primary">3. Funkcionalni kolačići</h4>
                   <p className="text-muted-foreground mb-2">
-                    Omogućavaju sajtu da zapamti izbore koje pravite i pruže vam poboljšane funkcionalnosti.
+                    Omogućavaju sajtu da zapamti izbore koje pravite i pruže vam poboljšane
+                    funkcionalnosti.
                   </p>
                   <ul className="list-disc pl-6 space-y-1 text-sm text-muted-foreground">
                     <li>Kolačići za jezik i region</li>
@@ -95,7 +97,8 @@ const Cookies = () => {
                 <div>
                   <h4 className="font-semibold mb-2 text-primary">4. Marketing kolačići</h4>
                   <p className="text-muted-foreground mb-2">
-                    Koriste se za praćenje posetioca kroz različite veb sajtove radi prikazivanja relevantnih reklama.
+                    Koriste se za praćenje posetioca kroz različite veb sajtove radi prikazivanja
+                    relevantnih reklama.
                   </p>
                   <ul className="list-disc pl-6 space-y-1 text-sm text-muted-foreground">
                     <li>Facebook Pixel</li>
@@ -112,7 +115,8 @@ const Cookies = () => {
               </CardHeader>
               <CardContent>
                 <p className="text-muted-foreground mb-4">
-                  Ponekad koristimo kolačiće treće strane za poboljšanje funkcionalnosti našeg sajta:
+                  Ponekad koristimo kolačiće treće strane za poboljšanje funkcionalnosti našeg
+                  sajta:
                 </p>
                 <div className="space-y-4">
                   <div>
@@ -124,7 +128,8 @@ const Cookies = () => {
                   <div>
                     <h5 className="font-medium mb-2">Društveni mediji</h5>
                     <p className="text-sm text-muted-foreground">
-                      Kolačići iz društvenih mreža (Facebook, Instagram) za deljenje sadržaja i praćenje.
+                      Kolačići iz društvenih mreža (Facebook, Instagram) za deljenje sadržaja i
+                      praćenje.
                     </p>
                   </div>
                 </div>
@@ -139,10 +144,11 @@ const Cookies = () => {
                 <div>
                   <h4 className="font-semibold mb-2">Kontrola putem pregledača</h4>
                   <p className="text-muted-foreground mb-3">
-                    Možete kontrolisati i/ili obrisati kolačiće kako želite. Možete obrisati sve kolačiće 
-                    koji se već nalaze na vašem računaru i možete podesiti većinu pregledača da ih blokiraju.
+                    Možete kontrolisati i/ili obrisati kolačiće kako želite. Možete obrisati sve
+                    kolačiće koji se već nalaze na vašem računaru i možete podesiti većinu
+                    pregledača da ih blokiraju.
                   </p>
-                  
+
                   <div className="grid md:grid-cols-2 gap-4 text-sm">
                     <div>
                       <h5 className="font-medium mb-2">Google Chrome</h5>
@@ -174,8 +180,9 @@ const Cookies = () => {
                 <div>
                   <h4 className="font-semibold mb-2">Posledice onemogućavanja kolačića</h4>
                   <p className="text-muted-foreground">
-                    Ako onemogućite kolačiće, neki delovi našeg sajta možda neće raditi kako treba. 
-                    Na primer, možda nećete moći da koristite konfigurator ili da se prijavljujete na newsletter.
+                    Ako onemogućite kolačiće, neki delovi našeg sajta možda neće raditi kako treba.
+                    Na primer, možda nećete moći da koristite konfigurator ili da se prijavljujete
+                    na newsletter.
                   </p>
                 </div>
               </CardContent>
@@ -187,9 +194,9 @@ const Cookies = () => {
               </CardHeader>
               <CardContent>
                 <p className="text-muted-foreground">
-                  Možemo povremeno ažurirati ovu politiku kolačića da odrazimo promene u tehnologiji, 
-                  zakonu ili našoj poslovnoj praksi. Preporučujemo da redovno proveravate ovu stranicu 
-                  za najnovije informacije o našoj upotrebi kolačića.
+                  Možemo povremeno ažurirati ovu politiku kolačića da odrazimo promene u
+                  tehnologiji, zakonu ili našoj poslovnoj praksi. Preporučujemo da redovno
+                  proveravate ovu stranicu za najnovije informacije o našoj upotrebi kolačića.
                 </p>
               </CardContent>
             </Card>
@@ -212,7 +219,7 @@ const Cookies = () => {
           </div>
         </div>
       </main>
-      
+
       <Footer />
     </div>
   );

@@ -100,9 +100,7 @@ export default function AdminInquiries() {
             <TableRow key={i.id}>
               <TableCell>
                 <div className="font-medium">{i.customer_name}</div>
-                <div className="text-sm text-muted-foreground">
-                  {i.created_at.split("T")[0]}
-                </div>
+                <div className="text-sm text-muted-foreground">{i.created_at.split("T")[0]}</div>
               </TableCell>
               <TableCell>
                 <div>{i.customer_email}</div>
@@ -135,9 +133,7 @@ export default function AdminInquiries() {
                 </Card>
               </TableCell>
               <TableCell>
-                <div className="max-w-xs whitespace-pre-line text-sm">
-                  {i.message ?? "–"}
-                </div>
+                <div className="max-w-xs whitespace-pre-line text-sm">{i.message ?? "–"}</div>
               </TableCell>
               <TableCell>
                 <Select

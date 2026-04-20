@@ -13,8 +13,7 @@ export function useCreateWork() {
 export function useUpdateWork() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, input }: { id: number; input: Partial<WorkInput> }) =>
-      updateWork(id, input),
+    mutationFn: ({ id, input }: { id: number; input: Partial<WorkInput> }) => updateWork(id, input),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.works.all }),
   });
 }

@@ -24,7 +24,10 @@ const Header = () => {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
-            <Link to="/konfigurator" className="text-foreground hover:text-primary transition-colors">
+            <Link
+              to="/konfigurator"
+              className="text-foreground hover:text-primary transition-colors"
+            >
               Kalkulator
             </Link>
             <Link to="/materijali" className="text-foreground hover:text-primary transition-colors">

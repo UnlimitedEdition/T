@@ -13,8 +13,7 @@ export function useSubmitReview() {
 export function useUpdateReview() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, patch }: { id: number; patch: Partial<Review> }) =>
-      updateReview(id, patch),
+    mutationFn: ({ id, patch }: { id: number; patch: Partial<Review> }) => updateReview(id, patch),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.reviews.all }),
   });
 }

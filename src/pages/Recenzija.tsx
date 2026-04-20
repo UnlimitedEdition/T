@@ -50,9 +50,7 @@ const Recenzija = () => {
       setPhoto(null);
     } catch (error) {
       const message =
-        error instanceof UploadError
-          ? error.message
-          : "Došlo je do greške. Pokušajte ponovo.";
+        error instanceof UploadError ? error.message : "Došlo je do greške. Pokušajte ponovo.";
       toast({ title: "Greška", description: message, variant: "destructive" });
     } finally {
       setUploading(false);
@@ -65,8 +63,7 @@ const Recenzija = () => {
       <main className="container mx-auto px-4 py-20 max-w-lg">
         <h1 className="text-3xl font-bold mb-6 text-foreground">Ocenite naš rad</h1>
         <p className="text-muted-foreground mb-6">
-          Vaše mišljenje nam pomaže da poboljšamo usluge. Hvala što delite svoje
-          iskustvo!
+          Vaše mišljenje nam pomaže da poboljšamo usluge. Hvala što delite svoje iskustvo!
         </p>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
@@ -107,9 +104,7 @@ const Recenzija = () => {
                 </button>
               ))}
             </div>
-            {errors.rating && (
-              <p className="text-xs text-destructive">{errors.rating.message}</p>
-            )}
+            {errors.rating && <p className="text-xs text-destructive">{errors.rating.message}</p>}
           </div>
 
           <div className="space-y-2">
@@ -120,9 +115,7 @@ const Recenzija = () => {
               aria-invalid={!!errors.comment}
               {...register("comment")}
             />
-            {errors.comment && (
-              <p className="text-xs text-destructive">{errors.comment.message}</p>
-            )}
+            {errors.comment && <p className="text-xs text-destructive">{errors.comment.message}</p>}
           </div>
 
           <div className="space-y-2">
@@ -135,11 +128,7 @@ const Recenzija = () => {
             />
           </div>
 
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={isSubmitting || uploading}
-          >
+          <Button type="submit" className="w-full" disabled={isSubmitting || uploading}>
             {isSubmitting || uploading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />

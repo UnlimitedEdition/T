@@ -20,10 +20,7 @@ interface SettingsPanelProps {
   materials: Material[];
   price: number;
   isCalculating: boolean;
-  onChange: <K extends keyof ConfiguratorState>(
-    key: K,
-    value: ConfiguratorState[K],
-  ) => void;
+  onChange: <K extends keyof ConfiguratorState>(key: K, value: ConfiguratorState[K]) => void;
   onOpenInquiry: () => void;
 }
 
@@ -53,9 +50,7 @@ export default function SettingsPanel({
               min={50}
               max={5000}
               value={config.width}
-              onChange={(e) =>
-                onChange("width", Number.parseInt(e.target.value, 10) || 0)
-              }
+              onChange={(e) => onChange("width", Number.parseInt(e.target.value, 10) || 0)}
             />
           </div>
           <div className="space-y-2">
@@ -66,9 +61,7 @@ export default function SettingsPanel({
               min={50}
               max={5000}
               value={config.height}
-              onChange={(e) =>
-                onChange("height", Number.parseInt(e.target.value, 10) || 0)
-              }
+              onChange={(e) => onChange("height", Number.parseInt(e.target.value, 10) || 0)}
             />
           </div>
         </div>
@@ -77,9 +70,7 @@ export default function SettingsPanel({
           <Label>Materijal</Label>
           <Select
             value={config.materialId?.toString() ?? ""}
-            onValueChange={(value) =>
-              onChange("materialId", Number.parseInt(value, 10))
-            }
+            onValueChange={(value) => onChange("materialId", Number.parseInt(value, 10))}
           >
             <SelectTrigger>
               <SelectValue placeholder="Izaberite materijal" />
@@ -112,10 +103,7 @@ export default function SettingsPanel({
 
         <div className="space-y-2">
           <Label>Tip modela</Label>
-          <Select
-            value={config.model}
-            onValueChange={(v) => onChange("model", v as ModelType)}
-          >
+          <Select value={config.model} onValueChange={(v) => onChange("model", v as ModelType)}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
@@ -166,21 +154,15 @@ export default function SettingsPanel({
             <span className="text-sm text-muted-foreground">Procenjena cena:</span>
             <div className="text-right">
               <div className="text-2xl font-bold text-primary flex items-center gap-2">
-                {isCalculating && (
-                  <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-                )}
+                {isCalculating && <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />}
                 {price.toLocaleString()} RSD
               </div>
               {price === MIN_PRICE && (
-                <div className="text-xs text-muted-foreground">
-                  Minimalna porudžbina
-                </div>
+                <div className="text-xs text-muted-foreground">Minimalna porudžbina</div>
               )}
             </div>
           </div>
-          <div className="text-xs text-muted-foreground">
-            Cena je informativnog karaktera
-          </div>
+          <div className="text-xs text-muted-foreground">Cena je informativnog karaktera</div>
         </div>
 
         <Button

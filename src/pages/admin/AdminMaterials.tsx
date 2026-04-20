@@ -91,8 +91,7 @@ export default function AdminMaterials() {
       setEditId(null);
       setFormData(emptyForm);
     } catch (err) {
-      const message =
-        err instanceof UploadError ? err.message : "Nije moguće sačuvati materijal.";
+      const message = err instanceof UploadError ? err.message : "Nije moguće sačuvati materijal.";
       toast({ title: "Greška", description: message, variant: "destructive" });
     } finally {
       setUploading(false);
@@ -123,8 +122,7 @@ export default function AdminMaterials() {
     setFormData(emptyForm);
   };
 
-  const saving =
-    uploading || createMaterial.isPending || updateMaterial.isPending;
+  const saving = uploading || createMaterial.isPending || updateMaterial.isPending;
 
   return (
     <div className="p-6">
@@ -188,9 +186,7 @@ export default function AdminMaterials() {
                   <button
                     type="button"
                     aria-label="Ukloni sliku"
-                    onClick={() =>
-                      setFormData({ ...formData, image_url: "", image: null })
-                    }
+                    onClick={() => setFormData({ ...formData, image_url: "", image: null })}
                     className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full w-5 h-5 flex items-center justify-center"
                   >
                     <X className="w-3 h-3" />

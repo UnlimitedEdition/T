@@ -1,10 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  createMaterial,
-  deleteMaterial,
-  updateMaterial,
-  type MaterialInput,
-} from "@/lib/supabase";
+import { createMaterial, deleteMaterial, updateMaterial, type MaterialInput } from "@/lib/supabase";
 import { queryKeys } from "@/lib/queryKeys";
 
 export function useCreateMaterial() {
