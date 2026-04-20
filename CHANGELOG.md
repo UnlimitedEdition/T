@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Full Supabase schema migration (`supabase/migrations/20260420000000_schema.sql`)
+  creating `materials`, `works`, `reviews`, `faq`, `pricing_config`,
+  `inquiries`, `homepage_settings`, `newsletter_subscribers`, plus enums,
+  indexes, check constraints, `set_updated_at()` trigger function.
+- Demo seed data (`supabase/seed.sql`) with four materials, pricing
+  configs, four gallery works, eight FAQ entries, three verified reviews,
+  and homepage settings — enough to render a non-empty site immediately.
+- `supabase/config.toml` so `supabase start` / `supabase db reset` work
+  out of the box with signup disabled and strong password requirements.
+- `docs/setup.md` with a 10-minute zero-to-running walkthrough covering
+  CLI and Dashboard setup paths, admin user creation, edge function
+  deploy, and smoke tests.
+- `public/favicon.svg`, `public/og-image.svg`, `public/sitemap.xml`,
+  updated `robots.txt` blocking `/admin`.
 - React Query data layer with centralized `queryKeys` factory; query and
   mutation hooks per domain with automatic cache invalidation.
 - `react-hook-form` + `zod` validation on all public forms (Kontakt,
@@ -59,9 +73,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
-- Rotate the Supabase anon key previously committed to history — it
-  remained valid even after removal from source.
 - Enforce Content Security Policy and HSTS in production responses.
+- Rotate the Supabase anon key if the old project is reused — the
+  original key from initial Lovable commit was exposed in git history.
+  (Historical note: the original Supabase project was deleted, so the
+  exposed key has no production impact.)
 
 ## [0.1.0] — pre-refactor
 

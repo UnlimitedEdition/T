@@ -1,25 +1,26 @@
--- Row Level Security policies for the T project.
---
--- Principle of least privilege:
---   * Anonymous users: read public catalog + insert inquiries/reviews only.
---   * Authenticated users (admins): full read/write on every table.
---
--- Run with `supabase db push` or apply via the SQL editor after reviewing
--- how your existing rows are populated.
+-- =============================================================================
+-- Row Level Security policies
+-- =============================================================================
+-- Least privilege:
+--   * anon:          read public catalog + insert inquiries/reviews/newsletter
+--   * authenticated: read + write everything (treated as admin)
+-- Tighten by adding a `profiles.role` column and switching policies to
+--   using (auth.jwt() ->> 'role' = 'admin')
+-- when you need fine-grained access.
+-- =============================================================================
 
--- Enable RLS on all user-facing tables.
-alter table if exists public.materials       enable row level security;
-alter table if exists public.works           enable row level security;
-alter table if exists public.reviews         enable row level security;
-alter table if exists public.faq             enable row level security;
-alter table if exists public.pricing_config  enable row level security;
-alter table if exists public.inquiries       enable row level security;
-alter table if exists public.homepage_settings enable row level security;
-alter table if exists public.newsletter_subscribers enable row level security;
+alter table public.materials              enable row level security;
+alter table public.works                  enable row level security;
+alter table public.reviews                enable row level security;
+alter table public.faq                    enable row level security;
+alter table public.pricing_config         enable row level security;
+alter table public.inquiries              enable row level security;
+alter table public.homepage_settings      enable row level security;
+alter table public.newsletter_subscribers enable row level security;
 
--- ---------------------------------------------------------------------------
--- Public read-only catalog
--- ---------------------------------------------------------------------------
+-- -----------------------------------------------------------------------------
+-- Public read
+-- -----------------------------------------------------------------------------
 drop policy if exists "public read materials" on public.materials;
 create policy "public read materials"
   on public.materials for select
@@ -37,6 +38,12 @@ create policy "public read verified reviews"
   on public.reviews for select
   to anon
   using (verified = true);
+
+drop policy if exists "authenticated read all reviews" on public.reviews;
+create policy "authenticated read all reviews"
+  on public.reviews for select
+  to authenticated
+  using (true);
 
 drop policy if exists "public read faq" on public.faq;
 create policy "public read faq"
@@ -56,15 +63,16 @@ create policy "public read homepage settings"
   to anon, authenticated
   using (true);
 
--- ---------------------------------------------------------------------------
--- Public write (guarded by edge functions' validation)
--- ---------------------------------------------------------------------------
+-- -----------------------------------------------------------------------------
+-- Public write (behind edge-function validation)
+-- -----------------------------------------------------------------------------
 drop policy if exists "anyone can submit inquiry" on public.inquiries;
 create policy "anyone can submit inquiry"
   on public.inquiries for insert
   to anon, authenticated
   with check (true);
 
+-- Unverified reviews only — admin approves by flipping `verified`.
 drop policy if exists "anyone can submit review" on public.reviews;
 create policy "anyone can submit review"
   on public.reviews for insert
@@ -77,20 +85,9 @@ create policy "anyone can subscribe"
   to anon, authenticated
   with check (true);
 
--- ---------------------------------------------------------------------------
--- Admin (authenticated) read + full write on everything.
---
--- For simplicity every authenticated user is treated as admin. If you later
--- introduce a profiles table with a role column, tighten these to
---   using (auth.jwt() ->> 'role' = 'admin')
--- and replicate for with check.
--- ---------------------------------------------------------------------------
-drop policy if exists "admin all reviews" on public.reviews;
-create policy "admin all reviews"
-  on public.reviews for select
-  to authenticated
-  using (true);
-
+-- -----------------------------------------------------------------------------
+-- Authenticated (admin) write
+-- -----------------------------------------------------------------------------
 drop policy if exists "admin write materials" on public.materials;
 create policy "admin write materials"
   on public.materials for all
@@ -132,16 +129,22 @@ create policy "admin write pricing"
   using (true)
   with check (true);
 
-drop policy if exists "admin write inquiries" on public.inquiries;
-create policy "admin write inquiries"
+drop policy if exists "admin read inquiries" on public.inquiries;
+create policy "admin read inquiries"
+  on public.inquiries for select
+  to authenticated
+  using (true);
+
+drop policy if exists "admin update inquiries" on public.inquiries;
+create policy "admin update inquiries"
   on public.inquiries for update
   to authenticated
   using (true)
   with check (true);
 
-drop policy if exists "admin read inquiries" on public.inquiries;
-create policy "admin read inquiries"
-  on public.inquiries for select
+drop policy if exists "admin delete inquiries" on public.inquiries;
+create policy "admin delete inquiries"
+  on public.inquiries for delete
   to authenticated
   using (true);
 
@@ -152,12 +155,18 @@ create policy "admin write homepage"
   using (true)
   with check (true);
 
--- ---------------------------------------------------------------------------
+drop policy if exists "admin manage subscribers" on public.newsletter_subscribers;
+create policy "admin manage subscribers"
+  on public.newsletter_subscribers for all
+  to authenticated
+  using (true)
+  with check (true);
+
+-- =============================================================================
 -- Storage buckets
--- ---------------------------------------------------------------------------
--- Create buckets if they don't exist. Public read, authenticated writes.
+-- =============================================================================
 insert into storage.buckets (id, name, public)
-  values ('materials', 'materials', true)
+  values ('materials',      'materials',      true)
   on conflict (id) do nothing;
 
 insert into storage.buckets (id, name, public)
@@ -165,7 +174,7 @@ insert into storage.buckets (id, name, public)
   on conflict (id) do nothing;
 
 insert into storage.buckets (id, name, public)
-  values ('reviews', 'reviews', true)
+  values ('reviews',        'reviews',        true)
   on conflict (id) do nothing;
 
 drop policy if exists "public read uploads" on storage.objects;
@@ -186,7 +195,7 @@ create policy "authenticated delete uploads"
   to authenticated
   using (bucket_id in ('materials', 'gallery-images', 'reviews'));
 
--- Anonymous users need to upload review photos from the public form.
+-- Public review-form users need to upload photos.
 drop policy if exists "anon upload reviews" on storage.objects;
 create policy "anon upload reviews"
   on storage.objects for insert

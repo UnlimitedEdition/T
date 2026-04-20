@@ -42,12 +42,9 @@ Projekat primenjuje sledeće mere:
 - **Strict TypeScript i ESLint** sprečavaju široku kategoriju ranjivosti
   tipa-injekcije u kodu.
 
-## Nakon rotacije kredencijala
+## Ako sumnjaš da je Supabase anon key kompromitovan
 
-Ako sumnjaš da je Supabase anon key kompromitovan:
-
-1. U Supabase Dashboard → Settings → API, regeneriši `anon` key i URL
-2. Ažuriraj `.env.local` lokalno i secret u hostingu (Vercel env vars)
-3. Proveri da nema direktnih referenci na stari URL u `git log` istorijatu;
-   ako jeste, purge-uj ili barem beleži u CHANGELOG-u da se stari key
-   tretira kao revoked
+1. U Supabase Dashboard → Settings → API, regeneriši `anon` key
+2. Ažuriraj `.env.local` lokalno i environment variables u Vercelu
+3. Ako je ključ bio u git istorijatu, razmotri purge preko
+   `git filter-repo` ili obeleži ga kao opozvan u `CHANGELOG.md`

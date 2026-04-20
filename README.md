@@ -40,12 +40,19 @@ npm install
 
 # 2. Konfiguriši okruženje
 cp .env.example .env.local
-# pa popuni VITE_SUPABASE_URL i VITE_SUPABASE_ANON_KEY
+# Popuni VITE_SUPABASE_URL i VITE_SUPABASE_ANON_KEY
 # iz https://app.supabase.com/project/_/settings/api
 
-# 3. Pokreni dev server (http://localhost:8080)
+# 3. Primeni schema + RLS + seed podatke u Supabase
+#    (pogledaj docs/setup.md za detalje)
+supabase db push
+supabase db reset       # ili ručno nalepi supabase/seed.sql u SQL editor
+
+# 4. Pokreni dev server (http://localhost:8080)
 npm run dev
 ```
+
+Full step-by-step guide: [**docs/setup.md**](./docs/setup.md).
 
 ### Skripte
 
@@ -91,6 +98,9 @@ npm run dev
 │   ├── types/            # Supabase Database tipovi
 │   └── test/             # Vitest setup
 ├── supabase/
+│   ├── config.toml       # Supabase CLI project config
+│   ├── migrations/       # Schema + RLS policies (SQL)
+│   ├── seed.sql          # Demo data for local dev / fresh deploys
 │   └── functions/
 │       ├── _shared/cors.ts
 │       ├── calculate-price/
@@ -103,9 +113,11 @@ npm run dev
 
 ## Documentation
 
-- [Contributing guide](./CONTRIBUTING.md)
+- [Setup guide (0 → running in 10 min)](./docs/setup.md)
 - [Architecture overview](./docs/architecture.md)
 - [Deployment guide](./docs/deployment.md)
+- [Development guide](./docs/development.md)
+- [Contributing guide](./CONTRIBUTING.md)
 - [Security policy](./SECURITY.md)
 - [Changelog](./CHANGELOG.md)
 
