@@ -110,16 +110,8 @@ serve(async (req) => {
 
     const [{ data: material, error: materialError }, { data: pricing, error: pricingError }] =
       await Promise.all([
-        supabase
-          .from("materials")
-          .select("price_per_m2")
-          .eq("id", input.material_id)
-          .single(),
-        supabase
-          .from("pricing_config")
-          .select("*")
-          .eq("material_id", input.material_id)
-          .single(),
+        supabase.from("materials").select("price_per_m2").eq("id", input.material_id).single(),
+        supabase.from("pricing_config").select("*").eq("material_id", input.material_id).single(),
       ]);
 
     if (materialError || !material) throw new Error("Materijal nije pronađen");
@@ -147,10 +139,7 @@ serve(async (req) => {
 
     if (error) throw error;
 
-    return jsonResponse(
-      { success: true, inquiry_id: data.id, calculated_price },
-      { req },
-    );
+    return jsonResponse({ success: true, inquiry_id: data.id, calculated_price }, { req });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
     return jsonResponse({ error: message }, { status: 400, req });

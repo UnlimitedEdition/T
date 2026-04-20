@@ -13,7 +13,7 @@ export function buildCorsHeaders(req: Request): HeadersInit {
 
   const origin = req.headers.get("Origin") ?? "";
   const allowOrigin =
-    allowed.includes("*") || allowed.includes(origin) ? origin || "*" : allowed[0] ?? "";
+    allowed.includes("*") || allowed.includes(origin) ? origin || "*" : (allowed[0] ?? "");
 
   return {
     "Access-Control-Allow-Origin": allowOrigin,
@@ -24,10 +24,7 @@ export function buildCorsHeaders(req: Request): HeadersInit {
   };
 }
 
-export function jsonResponse(
-  body: unknown,
-  init: ResponseInit & { req: Request },
-): Response {
+export function jsonResponse(body: unknown, init: ResponseInit & { req: Request }): Response {
   const { req, ...rest } = init;
   return new Response(JSON.stringify(body), {
     ...rest,

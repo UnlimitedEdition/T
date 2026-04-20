@@ -71,11 +71,7 @@ serve(async (req) => {
           .select("name, price_per_m2")
           .eq("id", input.material_id)
           .single(),
-        supabase
-          .from("pricing_config")
-          .select("*")
-          .eq("material_id", input.material_id)
-          .single(),
+        supabase.from("pricing_config").select("*").eq("material_id", input.material_id).single(),
       ]);
 
     if (materialError || !material) throw new Error("Materijal nije pronađen");
@@ -107,10 +103,7 @@ serve(async (req) => {
       final_price: roundedPrice,
     };
 
-    return jsonResponse(
-      { price: roundedPrice, breakdown, material_name: material.name },
-      { req },
-    );
+    return jsonResponse({ price: roundedPrice, breakdown, material_name: material.name }, { req });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
     return jsonResponse({ error: message }, { status: 400, req });
