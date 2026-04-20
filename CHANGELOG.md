@@ -1,0 +1,69 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- React Query data layer with centralized `queryKeys` factory; query and
+  mutation hooks per domain with automatic cache invalidation.
+- `react-hook-form` + `zod` validation on all public forms (Kontakt,
+  Recenzija, Configurator inquiry).
+- `src/lib/validation.ts` with shared zod schemas.
+- `src/lib/storage.ts` upload helper with size/MIME validation.
+- `src/lib/pricing.ts` pure pricing function (covered by unit tests).
+- Supabase Auth for the admin panel (email + password login, logout
+  button in the sidebar).
+- Security headers in `vercel.json` (HSTS, CSP, XFO, XCTO, Referrer,
+  Permissions).
+- Edge function hardening: method allowlist, input validation, shared
+  CORS helper with `ALLOWED_ORIGINS` support.
+- Vitest setup + 15 initial tests covering pricing, validation, and
+  `useDebouncedValue`.
+- GitHub Actions workflows for CI (lint, typecheck, test, build) and
+  weekly CodeQL security scanning.
+- Dependabot config with grouped npm and github-actions updates.
+- Husky + lint-staged + commitlint enforcing Conventional Commits.
+- Prettier + EditorConfig for consistent formatting.
+- Issue templates (bug, feature) and pull request template.
+- Full README with badges and project documentation (CONTRIBUTING,
+  SECURITY, docs/).
+
+### Changed
+
+- TypeScript configuration moved to `strict: true` with explicit
+  `strictNullChecks`, `noImplicitAny`, and `noFallthroughCasesInSwitch`.
+- Domain types in `src/lib/supabase.ts` redesigned with nullable fields
+  matching the real schema, plus dedicated `*Input` types for mutations.
+- `Configurator` split into `SettingsPanel`, `PreviewPanel`,
+  `InquiryForm`, and `useWorkTemplate` under `src/pages/configurator/`.
+- Admin pages migrated from imperative `useState + useEffect(load)` to
+  declarative React Query hooks.
+- `AdminSidebar` uses `NavLink` with active styles and adds a logout
+  control.
+
+### Removed
+
+- Hardcoded Supabase URL and anon key from `src/lib/supabase.ts` and
+  `AdminMaterials` / `AdminWorks` / `Recenzija`. All use `VITE_*` env
+  vars now.
+- Hardcoded admin password (`"Pukovac123#"`) and the `sessionStorage`
+  "admin-auth" flag.
+- Dead code: `src/pages/AppLayout.tsx`, `src/pages/admin/RootLayout.tsx`,
+  `src/lib/queryClient.ts` (redundant QueryClientProvider).
+- Duplicate `getAdminReviews` / `getAdminFAQs` functions.
+
+### Security
+
+- Rotate the Supabase anon key previously committed to history — it
+  remained valid even after removal from source.
+- Enforce Content Security Policy and HSTS in production responses.
+
+## [0.1.0] — pre-refactor
+
+Initial Lovable-generated scaffold. See git history for commits prior
+to the quality pass.
