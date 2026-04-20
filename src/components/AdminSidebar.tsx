@@ -1,33 +1,63 @@
-// src/components/AdminSidebar.tsx
-import { Link } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/lib/supabase";
+import { cn } from "@/lib/utils";
+
+const navItems = [
+  { to: "/admin/inquiries", label: "Upiti" },
+  { to: "/admin/materials", label: "Materijali" },
+  { to: "/admin/works", label: "Galerija radova" },
+  { to: "/admin/reviews", label: "Recenzije" },
+  { to: "/admin/faq", label: "FAQ" },
+  { to: "/admin/pricing", label: "Cene" },
+] as const;
 
 const AdminSidebar = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
+  const handleLogout = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      toast({
+        title: "Odjava nije uspela",
+        description: error.message,
+        variant: "destructive",
+      });
+      return;
+    }
+    toast({ title: "Odjavljeni ste" });
+    navigate("/admin");
+  };
+
   return (
-    <div className="w-64 bg-card border-r h-screen fixed">
+    <aside className="w-64 bg-card border-r h-screen fixed flex flex-col" aria-label="Admin navigation">
       <div className="p-6">
         <h2 className="text-xl font-bold">Admin Panel</h2>
       </div>
-      <nav className="space-y-2 p-4">
-        <Link to="/admin/inquiries" className="block px-4 py-2 text-sm hover:bg-muted rounded">
-          Upiti
-        </Link>
-        <Link to="/admin/materials" className="block px-4 py-2 text-sm hover:bg-muted rounded">
-          Materijali
-        </Link>
-        <Link to="/admin/works" className="block px-4 py-2 text-sm hover:bg-muted rounded">
-          Galerija radova
-        </Link>
-        <Link to="/admin/reviews" className="block px-4 py-2 text-sm hover:bg-muted rounded">
-          Recenzije
-        </Link>
-        <Link to="/admin/faq" className="block px-4 py-2 text-sm hover:bg-muted rounded">
-          FAQ
-        </Link>
-        <Link to="/admin/pricing" className="block px-4 py-2 text-sm hover:bg-muted rounded">
-          Cene
-        </Link>
+      <nav className="flex-1 space-y-1 p-4">
+        {navItems.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            className={({ isActive }) =>
+              cn(
+                "block px-4 py-2 text-sm rounded transition-colors",
+                isActive ? "bg-muted font-medium" : "hover:bg-muted",
+              )
+            }
+          >
+            {item.label}
+          </NavLink>
+        ))}
       </nav>
-    </div>
+      <div className="p-4 border-t">
+        <Button variant="outline" className="w-full" onClick={handleLogout}>
+          Odjavi se
+        </Button>
+      </div>
+    </aside>
   );
 };
 

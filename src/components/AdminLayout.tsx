@@ -1,29 +1,49 @@
-// src/components/AdminLayout.tsx
 import { useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
+import type { Session } from "@supabase/supabase-js";
 import AdminAuth from "./AdminAuth";
+import { supabase } from "@/lib/supabase";
 
-const AdminLayout = ({ children }: { children: React.ReactNode }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+interface AdminLayoutProps {
+  children: React.ReactNode;
+}
+
+const AdminLayout = ({ children }: AdminLayoutProps) => {
+  const [session, setSession] = useState<Session | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (sessionStorage.getItem("admin-auth") === "true") {
-      setIsAuthenticated(true);
-    }
-    setIsLoading(false);
+    let mounted = true;
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (!mounted) return;
+      setSession(data.session);
+      setLoading(false);
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+    });
+
+    return () => {
+      mounted = false;
+      listener.subscription.unsubscribe();
+    };
   }, []);
 
-  if (isLoading) {
+  if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div
+        className="min-h-screen flex items-center justify-center"
+        role="status"
+        aria-live="polite"
+      >
         <p>Učitavanje...</p>
       </div>
     );
   }
 
-  if (!isAuthenticated) {
-    return <AdminAuth onAuthenticated={() => setIsAuthenticated(true)} />;
+  if (!session) {
+    return <AdminAuth />;
   }
 
   return <>{children}</>;

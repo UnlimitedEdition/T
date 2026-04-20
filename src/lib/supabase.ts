@@ -1,10 +1,17 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from "@supabase/supabase-js";
+import { env } from "./env";
 
-// 🔧 Ispravite URL – uklonite razmake!
-const supabaseUrl = 'https://qjxljjgmolsbfpjeigbu.supabase.co'
-const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFqeGxqamdtb2xzYmZwamVpZ2J1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY1OTQwMzYsImV4cCI6MjA3MjE3MDAzNn0.opIMwlR_46fqFWGnNJjiq7_Y8ZhbRJIPXdPq2Jhs4UM'
-
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+export const supabase = createClient(
+  env.VITE_SUPABASE_URL,
+  env.VITE_SUPABASE_ANON_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+    },
+  },
+);
 
 // Types
 export interface HomepageSettings {
