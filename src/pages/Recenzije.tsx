@@ -16,9 +16,9 @@ const Recenzije = () => {
   useEffect(() => {
     const loadReviews = async () => {
       try {
-        const reviewsData = await getReviews(6); // Limit to 6 reviews
+        const reviewsData = await getReviews({ limit: 6 });
         setReviews(reviewsData);
-      } catch (error) {
+      } catch {
         toast({
           title: "Greška",
           description: "Nije moguće učitati recenzije.",

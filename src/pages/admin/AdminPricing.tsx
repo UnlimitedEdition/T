@@ -1,84 +1,123 @@
-// src/pages/admin/AdminPricing.tsx
-import { useState, useEffect } from "react";
-import { getPricingConfig, updatePricingConfig } from "@/lib/supabase";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import {
+  getPricingConfig,
+  updatePricingConfig,
+  type PricingConfig,
+} from "@/lib/supabase";
+
+type NumericField = keyof Omit<PricingConfig, "id" | "material_id" | "updated_at">;
 
 export default function AdminPricing() {
   const { toast } = useToast();
-  const [configs, setConfigs] = useState<any[]>([]);
+  const [configs, setConfigs] = useState<PricingConfig[]>([]);
 
   useEffect(() => {
-    load();
+    void load();
   }, []);
 
   const load = async () => {
-    const data = await getPricingConfig();
-    setConfigs(data);
+    try {
+      setConfigs(await getPricingConfig());
+    } catch {
+      toast({
+        title: "Greška",
+        description: "Nije moguće učitati konfiguraciju.",
+        variant: "destructive",
+      });
+    }
   };
 
-  const handleChange = (id: number, field: string, value: string) => {
-    setConfigs(prev => prev.map(c => c.id === id ? { ...c, [field]: parseFloat(value) || 0 } : c));
+  const handleChange = (id: number, field: NumericField, value: string) => {
+    const parsed = Number.parseFloat(value);
+    setConfigs((prev) =>
+      prev.map((c) =>
+        c.id === id ? { ...c, [field]: Number.isFinite(parsed) ? parsed : 0 } : c,
+      ),
+    );
   };
 
   const handleSave = async (id: number) => {
-    const config = configs.find(c => c.id === id);
+    const config = configs.find((c) => c.id === id);
     if (!config) return;
-    await updatePricingConfig(id, config);
-    toast({ title: "Cena ažurirana" });
+    try {
+      await updatePricingConfig(id, config);
+      toast({ title: "Cena ažurirana" });
+    } catch {
+      toast({ title: "Greška pri čuvanju", variant: "destructive" });
+    }
   };
 
   return (
     <div className="p-6">
       <h2 className="text-2xl font-bold mb-6">Cenovna konfiguracija</h2>
       <div className="space-y-4">
-        {configs.map(c => (
+        {configs.map((c) => (
           <div key={c.id} className="border p-4 rounded-lg">
             <h3 className="font-medium mb-3">Materijal ID: {c.material_id}</h3>
             <div className="grid grid-cols-2 gap-4 mb-4">
-              <div>
-                <label className="block text-sm text-muted-foreground mb-1">Cena po m²</label>
-                <Input
-                  type="number"
-                  value={c.base_price_m2}
-                  onChange={e => handleChange(c.id, 'base_price_m2', e.target.value)}
-                  placeholder="Cena po m²"
-                />
-              </div>
-              <div>
-                <label className="block text-sm text-muted-foreground mb-1">LED fiksna cena</label>
-                <Input
-                  type="number"
-                  value={c.led_fixed_price}
-                  onChange={e => handleChange(c.id, 'led_fixed_price', e.target.value)}
-                  placeholder="LED cena"
-                />
-              </div>
-              <div>
-                <label className="block text-sm text-muted-foreground mb-1">Minimalna porudžbina</label>
-                <Input
-                  type="number"
-                  value={c.minimum_order}
-                  onChange={e => handleChange(c.id, 'minimum_order', e.target.value)}
-                  placeholder="Min. cena"
-                />
-              </div>
-              <div>
-                <label className="block text-sm text-muted-foreground mb-1">Model Double (x)</label>
-                <Input
-                  type="number"
-                  step="0.1"
-                  value={c.model_double_multiplier}
-                  onChange={e => handleChange(c.id, 'model_double_multiplier', e.target.value)}
-                  placeholder="Multiplikator"
-                />
-              </div>
+              <NumericInput
+                id={`base-${c.id}`}
+                label="Cena po m²"
+                value={c.base_price_m2}
+                onChange={(v) => handleChange(c.id, "base_price_m2", v)}
+              />
+              <NumericInput
+                id={`led-${c.id}`}
+                label="LED fiksna cena"
+                value={c.led_fixed_price}
+                onChange={(v) => handleChange(c.id, "led_fixed_price", v)}
+              />
+              <NumericInput
+                id={`min-${c.id}`}
+                label="Minimalna porudžbina"
+                value={c.minimum_order}
+                onChange={(v) => handleChange(c.id, "minimum_order", v)}
+              />
+              <NumericInput
+                id={`double-${c.id}`}
+                label="Model Double (x)"
+                step="0.1"
+                value={c.model_double_multiplier}
+                onChange={(v) => handleChange(c.id, "model_double_multiplier", v)}
+              />
             </div>
-            <Button size="sm" onClick={() => handleSave(c.id)}>Sačuvaj</Button>
+            <Button size="sm" onClick={() => handleSave(c.id)}>
+              Sačuvaj
+            </Button>
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+function NumericInput({
+  id,
+  label,
+  value,
+  step = "1",
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: number;
+  step?: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="space-y-1">
+      <Label htmlFor={id}>{label}</Label>
+      <Input
+        id={id}
+        type="number"
+        step={step}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
     </div>
   );
 }

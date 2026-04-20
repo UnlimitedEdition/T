@@ -1,97 +1,98 @@
-// src/pages/admin/AdminMaterials.tsx
-import { useState, useEffect } from "react";
-import { supabase } from "@/lib/supabase"; // 🔥 OBAVEZNO: dodaj ovaj import
-import { getMaterials, createMaterial, updateMaterial, deleteMaterial } from "@/lib/supabase";
+import { useEffect, useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from "@/components/ui/table";
+import { X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
-import { Upload, X } from "lucide-react";
+import {
+  createMaterial,
+  deleteMaterial,
+  getMaterials,
+  updateMaterial,
+  type Material,
+  type MaterialInput,
+} from "@/lib/supabase";
+import { UploadError, uploadPublicImage } from "@/lib/storage";
+
+interface FormState {
+  name: string;
+  description: string;
+  price_per_m2: string;
+  image: File | null;
+  image_url: string;
+}
+
+const emptyForm: FormState = {
+  name: "",
+  description: "",
+  price_per_m2: "",
+  image: null,
+  image_url: "",
+};
 
 export default function AdminMaterials() {
   const { toast } = useToast();
-  const [materials, setMaterials] = useState<any[]>([]);
+  const [materials, setMaterials] = useState<Material[]>([]);
   const [editId, setEditId] = useState<number | null>(null);
-  const [formData, setFormData] = useState({
-    name: "",
-    description: "",
-    price_per_m2: "",
-    image: null as File | null,
-    image_url: ""
-  });
-
-  const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
+  const [formData, setFormData] = useState<FormState>(emptyForm);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    load();
+    void load();
   }, []);
 
   const load = async () => {
     try {
-      const data = await getMaterials();
-      setMaterials(data);
-    } catch (error) {
+      setMaterials(await getMaterials());
+    } catch {
       toast({
         title: "Greška",
         description: "Nije moguće učitati materijale.",
-        variant: "destructive"
+        variant: "destructive",
       });
     }
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
-    // ✅ Proveri veličinu
-    if (file.size > MAX_FILE_SIZE) {
-      toast({
-        title: "Prevelika slika",
-        description: "Slika mora biti manja od 2MB.",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    setFormData({ ...formData, image: file });
-  };
-
-  const uploadImage = async (): Promise<string | null> => {
-    if (!formData.image) return formData.image_url;
-
-    const fileName = `material-${Date.now()}-${formData.image.name}`;
-    const { error } = await supabase.storage
-      .from('materials')
-      .upload(fileName, formData.image);
-
-    if (error) {
-      console.error("Upload error:", error);
-      toast({
-        title: "Greška",
-        description: "Nije moguće uploadovati sliku.",
-        variant: "destructive"
-      });
-      return null;
-    }
-
-    // ✅ Ispravljen URL – BEZ RAZMAKA!
-    const url = `https://qjxljjgmolsbfpjeigbu.supabase.co/storage/v1/object/public/materials/${fileName}`;
-    return url;
+    setFormData((prev) => ({ ...prev, image: file }));
   };
 
   const handleSave = async () => {
-    const uploadedUrl = await uploadImage();
-    if (!uploadedUrl) return;
+    if (!formData.name.trim()) {
+      toast({ title: "Naziv je obavezan", variant: "destructive" });
+      return;
+    }
+    const price = Number.parseFloat(formData.price_per_m2);
+    if (!Number.isFinite(price) || price <= 0) {
+      toast({ title: "Cena po m² mora biti pozitivan broj", variant: "destructive" });
+      return;
+    }
 
-    const payload = {
-      name: formData.name,
-      description: formData.description,
-      price_per_m2: parseFloat(formData.price_per_m2) || 0,
-      image_url: uploadedUrl
-    };
-
+    setSaving(true);
     try {
+      let imageUrl = formData.image_url;
+      if (formData.image) {
+        imageUrl = await uploadPublicImage("materials", formData.image, "material");
+      }
+
+      const payload: MaterialInput = {
+        name: formData.name.trim(),
+        description: formData.description.trim() || null,
+        price_per_m2: price,
+        image_url: imageUrl || null,
+      };
+
       if (editId) {
         await updateMaterial(editId, payload);
         toast({ title: "Ažurirano" });
@@ -101,51 +102,42 @@ export default function AdminMaterials() {
       }
 
       setEditId(null);
-      setFormData({
-        name: "",
-        description: "",
-        price_per_m2: "",
-        image: null,
-        image_url: ""
-      });
-      load();
-    } catch (err: any) {
-      toast({
-        title: "Greška",
-        description: err.message || "Nije moguće sačuvati materijal.",
-        variant: "destructive"
-      });
+      setFormData(emptyForm);
+      await load();
+    } catch (err) {
+      const message =
+        err instanceof UploadError ? err.message : "Nije moguće sačuvati materijal.";
+      toast({ title: "Greška", description: message, variant: "destructive" });
+    } finally {
+      setSaving(false);
     }
   };
 
-  const handleEdit = (m: any) => {
-    setEditId(m.id);
+  const handleEdit = (material: Material) => {
+    setEditId(material.id);
     setFormData({
-      name: m.name,
-      description: m.description || "",
-      price_per_m2: m.price_per_m2.toString(),
+      name: material.name,
+      description: material.description ?? "",
+      price_per_m2: material.price_per_m2.toString(),
       image: null,
-      image_url: m.image_url || ""
+      image_url: material.image_url ?? "",
     });
   };
 
   const handleDelete = async (id: number) => {
-    if (confirm("Obrisati materijal?")) {
+    if (!window.confirm("Obrisati materijal?")) return;
+    try {
       await deleteMaterial(id);
       toast({ title: "Obrisano" });
-      load();
+      await load();
+    } catch {
+      toast({ title: "Greška pri brisanju", variant: "destructive" });
     }
   };
 
   const handleAdd = () => {
     setEditId(null);
-    setFormData({
-      name: "",
-      description: "",
-      price_per_m2: "",
-      image: null,
-      image_url: ""
-    });
+    setFormData(emptyForm);
   };
 
   return (
@@ -156,37 +148,49 @@ export default function AdminMaterials() {
       </div>
 
       <div className="bg-card p-6 rounded-lg border mb-8">
-        <h3 className="text-lg font-semibold mb-4">{editId ? "Izmeni materijal" : "Dodaj materijal"}</h3>
+        <h3 className="text-lg font-semibold mb-4">
+          {editId ? "Izmeni materijal" : "Dodaj materijal"}
+        </h3>
         <div className="space-y-4">
-          <Input
-            placeholder="Naziv"
-            value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-          />
-          <Textarea
-            placeholder="Opis"
-            value={formData.description}
-            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-          />
-          <Input
-            type="number"
-            placeholder="Cena po m²"
-            value={formData.price_per_m2}
-            onChange={(e) => setFormData({ ...formData, price_per_m2: e.target.value })}
-          />
+          <div className="space-y-2">
+            <Label htmlFor="material-name">Naziv</Label>
+            <Input
+              id="material-name"
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="material-description">Opis</Label>
+            <Textarea
+              id="material-description"
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="material-price">Cena po m²</Label>
+            <Input
+              id="material-price"
+              type="number"
+              min="0"
+              step="1"
+              value={formData.price_per_m2}
+              onChange={(e) => setFormData({ ...formData, price_per_m2: e.target.value })}
+            />
+          </div>
 
-          <div>
-            <label className="block text-sm font-medium mb-2">Slika</label>
+          <div className="space-y-2">
+            <Label htmlFor="material-image">Slika</Label>
             <div className="flex items-center gap-4">
               <input
+                id="material-image"
                 type="file"
                 accept="image/*"
                 onChange={handleFileChange}
                 className="block w-full text-sm text-muted-foreground
-                  file:mr-4 file:py-2 file:px-4
-                  file:rounded-full file:border-0
-                  file:text-sm file:font-semibold
-                  file:bg-accent file:text-foreground
+                  file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0
+                  file:text-sm file:font-semibold file:bg-accent file:text-foreground
                   hover:file:bg-accent/80"
               />
               {formData.image_url && (
@@ -198,8 +202,11 @@ export default function AdminMaterials() {
                   />
                   <button
                     type="button"
-                    onClick={() => setFormData({ ...formData, image_url: "", image: null })}
-                    className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center p-0"
+                    aria-label="Ukloni sliku"
+                    onClick={() =>
+                      setFormData({ ...formData, image_url: "", image: null })
+                    }
+                    className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full w-5 h-5 flex items-center justify-center"
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -208,8 +215,8 @@ export default function AdminMaterials() {
             </div>
           </div>
 
-          <Button onClick={handleSave} className="w-full">
-            {editId ? "Sačuvaj izmene" : "Dodaj materijal"}
+          <Button onClick={handleSave} className="w-full" disabled={saving}>
+            {saving ? "Snimanje..." : editId ? "Sačuvaj izmene" : "Dodaj materijal"}
           </Button>
         </div>
       </div>
@@ -236,8 +243,8 @@ export default function AdminMaterials() {
                 )}
               </TableCell>
               <TableCell>{m.name}</TableCell>
-              <TableCell>{m.price_per_m2}</TableCell>
-              <TableCell>
+              <TableCell>{m.price_per_m2.toLocaleString()}</TableCell>
+              <TableCell className="space-x-2">
                 <Button size="sm" variant="outline" onClick={() => handleEdit(m)}>
                   Izmeni
                 </Button>

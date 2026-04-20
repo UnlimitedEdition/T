@@ -1,27 +1,42 @@
-// src/pages/Configurator.tsx
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { Calculator, Eye, Send, Loader2 } from "lucide-react";
-import { getMaterials, calculatePrice, submitInquiry, getWorks, type Material, type Work } from "@/lib/supabase";
+import {
+  calculatePrice,
+  getMaterials,
+  getWorks,
+  submitInquiry,
+  type LedType,
+  type Material,
+  type ModelType,
+} from "@/lib/supabase";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+
+type ProductType = "tabla" | "privezak";
 
 interface ConfiguratorState {
   width: number;
   height: number;
   materialId: number | null;
-  productType: string;
-  model: string;
+  productType: ProductType;
+  model: ModelType;
   ledLighting: boolean;
-  ledType: '5V' | '220V';
+  ledType: LedType;
 }
 
 const Configurator = () => {
@@ -39,6 +54,7 @@ const Configurator = () => {
   });
 
   const [price, setPrice] = useState<number>(500);
+  const MIN_PRICE = 500;
   const [isCalculating, setIsCalculating] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showInquiryForm, setShowInquiryForm] = useState(false);
@@ -65,7 +81,7 @@ const Configurator = () => {
         } else if (!config.materialId && materialsData.length > 0) {
           setConfig(prev => ({ ...prev, materialId: materialsData[0].id }));
         }
-      } catch (error) {
+      } catch {
         toast({
           title: "Greška",
           description: "Nije moguće učitati materijale.",
@@ -73,7 +89,7 @@ const Configurator = () => {
         });
       }
     };
-    loadMaterials();
+    void loadMaterials();
   }, [toast, searchParams]);
 
   // 🔹 NOVO: Učitaj rad iz galerije ako je workId u URL-u
@@ -83,8 +99,8 @@ const Configurator = () => {
 
     const loadWorkAsTemplate = async () => {
       try {
-        const works: Work[] = await getWorks();
-        const work = works.find(w => w.id === parseInt(workId));
+        const works = await getWorks();
+        const work = works.find((w) => w.id === Number.parseInt(workId, 10));
 
         if (!work) {
           toast({
@@ -95,22 +111,22 @@ const Configurator = () => {
           return;
         }
 
-        // Parse dimensions (format: "300x200")
-        const [widthStr, heightStr] = (work.dimensions || "300x150").split('x').map(d => d.trim().replace(/\D/g, ''));
-        const width = parseInt(widthStr) || 300;
-        const height = parseInt(heightStr) || 150;
+        const [widthStr = "300", heightStr = "150"] = (work.dimensions ?? "300x150")
+          .split("x")
+          .map((d) => d.trim().replace(/\D/g, ""));
+        const width = Number.parseInt(widthStr, 10) || 300;
+        const height = Number.parseInt(heightStr, 10) || 150;
 
-        setConfig(prev => ({
+        setConfig((prev) => ({
           ...prev,
           width,
           height,
           materialId: work.material_id,
-          model: work.model_type as 'single' | 'double' | '3d_letters',
-          ledLighting: !!work.has_led,
+          model: work.model_type ?? prev.model,
+          ledLighting: work.has_led,
         }));
 
-        // Obriši workId iz URL-a nakon što je obrađen (opcionalno)
-        setSearchParams(prev => {
+        setSearchParams((prev) => {
           const newParams = new URLSearchParams(prev);
           newParams.delete("workId");
           return newParams;
@@ -120,7 +136,7 @@ const Configurator = () => {
           title: "Predloženi model učitan",
           description: `Zasnovano na radu: ${work.title}`,
         });
-      } catch (error) {
+      } catch {
         toast({
           title: "Greška",
           description: "Nije moguće učitati predlog iz galerije.",
@@ -129,7 +145,7 @@ const Configurator = () => {
       }
     };
 
-    loadWorkAsTemplate();
+    void loadWorkAsTemplate();
   }, [searchParams, setSearchParams, toast]);
 
   // Calculate price when parameters change
@@ -137,6 +153,7 @@ const Configurator = () => {
     if (!config.materialId || config.width < 10 || config.height < 10) return;
 
     const debouncedCalculate = setTimeout(async () => {
+      if (config.materialId == null) return;
       setIsCalculating(true);
       try {
         const result = await calculatePrice({
@@ -147,7 +164,7 @@ const Configurator = () => {
           has_led: config.ledLighting,
         });
         setPrice(result.price);
-      } catch (error) {
+      } catch {
         toast({
           title: "Greška",
           description: "Nije moguće izračunati cenu.",
@@ -174,17 +191,18 @@ const Configurator = () => {
     setIsSubmitting(true);
     try {
       await submitInquiry({
-        customer_name: customerName,
-        customer_email: customerEmail,
-        customer_phone: customerPhone,
+        customer_name: customerName.trim(),
+        customer_email: customerEmail.trim(),
+        customer_phone: customerPhone.trim() || null,
         material_id: config.materialId,
         width_mm: config.width,
         height_mm: config.height,
-        model_type: config.model as 'single' | 'double' | '3d_letters',
+        model_type: config.model,
         has_led: config.ledLighting,
-        led_type: config.ledLighting ? config.ledType : undefined,
+        led_type: config.ledLighting ? config.ledType : null,
         calculated_price: price,
-        message: message,
+        message: message.trim() || null,
+        attachment_url: null,
       });
 
       toast({
@@ -193,11 +211,11 @@ const Configurator = () => {
       });
 
       setShowInquiryForm(false);
-      setCustomerName('');
-      setCustomerEmail('');
-      setCustomerPhone('');
-      setMessage('');
-    } catch (error) {
+      setCustomerName("");
+      setCustomerEmail("");
+      setCustomerPhone("");
+      setMessage("");
+    } catch {
       toast({
         title: "Greška",
         description: "Nije moguće poslati upit. Pokušajte ponovo.",
@@ -208,8 +226,11 @@ const Configurator = () => {
     }
   };
 
-  const handleConfigChange = (key: keyof ConfiguratorState, value: any) => {
-    setConfig(prev => ({ ...prev, [key]: value }));
+  const handleConfigChange = <K extends keyof ConfiguratorState>(
+    key: K,
+    value: ConfiguratorState[K],
+  ) => {
+    setConfig((prev) => ({ ...prev, [key]: value }));
   };
 
   const SVGPreview = () => {
@@ -362,7 +383,12 @@ const Configurator = () => {
                 {/* Product Type */}
                 <div className="space-y-2">
                   <Label>Tip proizvoda</Label>
-                  <Select value={config.productType} onValueChange={(value) => handleConfigChange('productType', value)}>
+                  <Select
+                    value={config.productType}
+                    onValueChange={(value) =>
+                      handleConfigChange("productType", value as ProductType)
+                    }
+                  >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -376,7 +402,12 @@ const Configurator = () => {
                 {/* Model */}
                 <div className="space-y-2">
                   <Label>Tip modela</Label>
-                  <Select value={config.model} onValueChange={(value) => handleConfigChange('model', value)}>
+                  <Select
+                    value={config.model}
+                    onValueChange={(value) =>
+                      handleConfigChange("model", value as ModelType)
+                    }
+                  >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -404,7 +435,12 @@ const Configurator = () => {
                   {config.ledLighting && (
                     <div className="space-y-2">
                       <Label>Tip LED napajanja</Label>
-                      <Select value={config.ledType} onValueChange={(value: '5V' | '220V') => handleConfigChange('ledType', value)}>
+                      <Select
+                        value={config.ledType}
+                        onValueChange={(value) =>
+                          handleConfigChange("ledType", value as LedType)
+                        }
+                      >
                         <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
@@ -428,7 +464,7 @@ const Configurator = () => {
                         {isCalculating && <Loader2 className="h-5 w-5 animate-spin" />}
                         {price.toLocaleString()} RSD
                       </div>
-                      {price === 500 && (
+                      {price === MIN_PRICE && (
                         <div className="text-xs text-muted-foreground">Minimalna porudžbina</div>
                       )}
                     </div>

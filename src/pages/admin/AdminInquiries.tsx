@@ -1,7 +1,4 @@
-// src/pages/admin/AdminInquiries.tsx
-import { useState, useEffect } from "react";
-import { getInquiries, updateInquiryStatus } from "@/lib/supabase";
-import { useToast } from "@/hooks/use-toast";
+import { useEffect, useState } from "react";
 import {
   Table,
   TableHeader,
@@ -18,36 +15,65 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+import {
+  getInquiries,
+  updateInquiryStatus,
+  type Inquiry,
+  type InquiryStatus,
+} from "@/lib/supabase";
+
+const STATUSES: ReadonlyArray<{ value: InquiryStatus; label: string }> = [
+  { value: "pending", label: "Na čekanju" },
+  { value: "accepted", label: "Prihvaćeno" },
+  { value: "in_progress", label: "Radi se" },
+  { value: "shipped", label: "Poslato" },
+  { value: "completed", label: "Završeno" },
+  { value: "rejected", label: "Odbijeno" },
+];
+
+function formatModel(model: Inquiry["model_type"]): string {
+  switch (model) {
+    case "single":
+      return "Jednostrano";
+    case "double":
+      return "Dvostrano";
+    case "3d_letters":
+      return "3D slova";
+    default:
+      return "–";
+  }
+}
 
 export default function AdminInquiries() {
   const { toast } = useToast();
-  const [inquiries, setInquiries] = useState<any[]>([]);
+  const [inquiries, setInquiries] = useState<Inquiry[]>([]);
 
   useEffect(() => {
-    loadInquiries();
+    void load();
   }, []);
 
-  const loadInquiries = async () => {
+  const load = async () => {
     try {
-      const data = await getInquiries();
-      console.log("Dobijeni upiti:", data);
-      setInquiries(data);
-    } catch (error) {
-      console.error("Greška prilikom učitavanja upita:", error);
+      setInquiries(await getInquiries());
+    } catch {
+      toast({
+        title: "Greška",
+        description: "Nije moguće učitati upite.",
+        variant: "destructive",
+      });
     }
   };
 
-  const handleStatusChange = async (id: number, status: string) => {
+  const handleStatusChange = async (id: number, status: InquiryStatus) => {
     try {
       await updateInquiryStatus(id, status);
-      setInquiries((prev) =>
-        prev.map((i) => (i.id === id ? { ...i, status } : i))
-      );
+      setInquiries((prev) => prev.map((i) => (i.id === id ? { ...i, status } : i)));
       toast({ title: "Status ažuriran" });
-    } catch (error) {
+    } catch {
       toast({
         title: "Greška",
-        description: "Status nije ažuriran",
+        description: "Status nije ažuriran.",
         variant: "destructive",
       });
     }
@@ -56,7 +82,6 @@ export default function AdminInquiries() {
   return (
     <div className="p-6">
       <h2 className="text-2xl font-bold mb-6">Upiti</h2>
-
       <Table>
         <TableHeader>
           <TableRow>
@@ -77,55 +102,59 @@ export default function AdminInquiries() {
           ) : (
             inquiries.map((i) => (
               <TableRow key={i.id}>
-                {/* Klijent */}
                 <TableCell>
                   <div className="font-medium">{i.customer_name}</div>
-                  <div className="text-sm text-muted-foreground">{i.created_at?.split('T')[0]}</div>
+                  <div className="text-sm text-muted-foreground">
+                    {i.created_at.split("T")[0]}
+                  </div>
                 </TableCell>
-
-                {/* Kontakt */}
                 <TableCell>
                   <div>{i.customer_email}</div>
-                  <div>{i.customer_phone || '–'}</div>
+                  <div>{i.customer_phone ?? "–"}</div>
                 </TableCell>
-
-                {/* Detalji porudžbine */}
                 <TableCell>
                   <Card className="bg-secondary/20 p-3 text-xs">
                     <CardContent className="p-0 space-y-1">
-                      <div><strong>Materijal:</strong> {i.materials?.name || 'Nepoznat'}</div>
-                      <div><strong>Dimenzije:</strong> {i.width_mm} × {i.height_mm} mm</div>
-                      <div><strong>Model:</strong> {i.model_type === 'single' ? 'Jednostrano' : 
-                                                   i.model_type === 'double' ? 'Dvostrano' : 
-                                                   i.model_type === '3d_letters' ? '3D slova' : '–'}</div>
-                      <div><strong>LED:</strong> {i.has_led ? (i.led_type ? i.led_type : 'Da') : 'Ne'}</div>
-                      {i.calculated_price && (
-                        <div><strong>Cena:</strong> {i.calculated_price} RSD</div>
+                      <div>
+                        <strong>Materijal:</strong> {i.materials?.name ?? "Nepoznat"}
+                      </div>
+                      <div>
+                        <strong>Dimenzije:</strong> {i.width_mm} × {i.height_mm} mm
+                      </div>
+                      <div>
+                        <strong>Model:</strong> {formatModel(i.model_type)}
+                      </div>
+                      <div>
+                        <strong>LED:</strong>{" "}
+                        {i.has_led ? (i.led_type ?? "Da") : "Ne"}
+                      </div>
+                      {i.calculated_price != null && (
+                        <div>
+                          <strong>Cena:</strong> {i.calculated_price} RSD
+                        </div>
                       )}
                     </CardContent>
                   </Card>
                 </TableCell>
-
-                {/* Poruka */}
                 <TableCell>
                   <div className="max-w-xs whitespace-pre-line text-sm">
-                    {i.message || '–'}
+                    {i.message ?? "–"}
                   </div>
                 </TableCell>
-
-                {/* Status */}
                 <TableCell>
-                  <Select value={i.status} onValueChange={(v) => handleStatusChange(i.id, v)}>
+                  <Select
+                    value={i.status}
+                    onValueChange={(v) => handleStatusChange(i.id, v as InquiryStatus)}
+                  >
                     <SelectTrigger>
-                      <SelectValue placeholder="Izaberi status" />
+                      <SelectValue placeholder="Status" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="pending">Pending</SelectItem>
-                      <SelectItem value="accepted">Prihvaćeno</SelectItem>
-                      <SelectItem value="in_progress">Radi se</SelectItem>
-                      <SelectItem value="shipped">Poslato</SelectItem>
-                      <SelectItem value="completed">Završeno</SelectItem>
-                      <SelectItem value="rejected">Odbijeno</SelectItem>
+                      {STATUSES.map((s) => (
+                        <SelectItem key={s.value} value={s.value}>
+                          {s.label}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </TableCell>

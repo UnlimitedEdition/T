@@ -20,7 +20,7 @@ const Materijali = () => {
       try {
         const data = await getMaterials();
         setMaterials(data);
-      } catch (error) {
+      } catch {
         toast({
           title: "Greška",
           description: "Nije moguće učitati materijale.",
@@ -30,7 +30,7 @@ const Materijali = () => {
         setLoading(false);
       }
     };
-    loadMaterials();
+    void loadMaterials();
   }, [toast]);
 
   if (loading) {
@@ -101,9 +101,11 @@ const Materijali = () => {
               </div>
             )}
             {/* Debljina */}
-            <div className="absolute bottom-2 right-2 bg-background/80 text-xs font-bold px-2 py-1 rounded text-foreground">
-              {material.thickness_options[0]}mm
-            </div>
+            {material.thickness_options && material.thickness_options.length > 0 && (
+              <div className="absolute bottom-2 right-2 bg-background/80 text-xs font-bold px-2 py-1 rounded text-foreground">
+                {material.thickness_options[0]}mm
+              </div>
+            )}
           </div>
 
                 {/* Specifications */}
@@ -111,7 +113,7 @@ const Materijali = () => {
                   <div>
                     <span className="text-muted-foreground">Debljina:</span>
                     <div className="font-medium">
-                      {material.thickness_options.join(", ")}mm
+                      {(material.thickness_options ?? []).join(", ")}mm
                     </div>
                   </div>
                   <div>
@@ -124,15 +126,23 @@ const Materijali = () => {
 
                 {/* Usage indicators */}
                 <div className="flex items-center space-x-4 text-sm">
-                  <div className={`flex items-center space-x-1 ${
-                    material.indoor_outdoor.includes('unutrašnja') ? 'text-accent' : 'text-muted-foreground'
-                  }`}>
+                  <div
+                    className={`flex items-center space-x-1 ${
+                      material.indoor_outdoor?.includes("unutrašnja")
+                        ? "text-accent"
+                        : "text-muted-foreground"
+                    }`}
+                  >
                     <Home className="w-4 h-4" />
                     <span>Unutrašnja</span>
                   </div>
-                  <div className={`flex items-center space-x-1 ${
-                    material.indoor_outdoor.includes('spoljašnja') ? 'text-accent' : 'text-muted-foreground'
-                  }`}>
+                  <div
+                    className={`flex items-center space-x-1 ${
+                      material.indoor_outdoor?.includes("spoljašnja")
+                        ? "text-accent"
+                        : "text-muted-foreground"
+                    }`}
+                  >
                     <Building className="w-4 h-4" />
                     <span>Spoljašnja</span>
                   </div>
