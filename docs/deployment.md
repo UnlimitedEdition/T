@@ -6,10 +6,10 @@ serves the `dist/` folder and supports SPA rewrites will work.
 ## Prerequisites
 
 - A Supabase project with:
-  - Tables from `docs/schema.md` (or Lovable-generated schema)
+  - Tables from the SQL files in `supabase/migrations`
   - Storage buckets named `materials`, `gallery-images`, `reviews`
   - At least one user in Auth (Authentication → Users → Invite user)
-  - Row Level Security policies (see `docs/security.md`)
+  - Row Level Security policies (defined in `supabase/migrations`)
 - A Vercel project linked to this repository
 
 ## Environment variables
