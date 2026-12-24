@@ -75,11 +75,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Enforce Content Security Policy and HSTS in production responses.
 - Rotate the Supabase anon key if the old project is reused — the
-  original key from initial Lovable commit was exposed in git history.
+  original key from the initial commit was exposed in git history.
   (Historical note: the original Supabase project was deleted, so the
   exposed key has no production impact.)
 
 ## [0.1.0] — pre-refactor
 
-Initial Lovable-generated scaffold. See git history for commits prior
+Initial scaffold. See git history for commits prior
 to the quality pass.
